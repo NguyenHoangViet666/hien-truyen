@@ -10,6 +10,10 @@ const catalog = await import("@/lib/services/catalog");
 const lib = await import("@/lib/services/library");
 const studio = await import("@/lib/services/studio");
 const admin = await import("@/lib/services/admin");
+const notify = await import("@/lib/services/notify");
+const stats = await import("@/lib/services/stats");
+const account = await import("@/lib/services/account");
+const { day } = await import("@/lib/domain/time");
 
 const input = { title: "Hiệu sách trên lưng rùa", summary: "Tóm tắt", schedule: "", scene: "rua" as const, finished: false, genres: ["hai" as const, "ky-ao" as const] };
 const person = async (name: string) => ({ id: await auth.register({ name, email: `${name}@vd.vn`, password: "matkhau123" }), name });
@@ -157,5 +161,74 @@ describe("bình luận và quản trị", () => {
     await admin.feature(a.id); await admin.feature(b.id);
     expect((await db().select({ n: sql<number>`count(*)`.mapWith(Number) }).from(s.stories).where(eq(s.stories.featured, true)))[0]!.n).toBe(1);
     expect((await catalog.featuredStory())?.id).toBe(b.id);
+  });
+});
+
+describe("thông báo và trả lời", () => {
+  const kinds = async (u: { id: number }) => (await notify.notificationsOf(u.id)).map((n) => n.kind);
+  it("chương mới chỉ báo người cất truyện, gỡ rồi đăng lại không báo hai lần", async () => {
+    const chi = await person("Chi"), { id, ch } = await story(1, 1);
+    await lib.setShelf(binh.id, id, true); await lib.setShelf(an.id, id, true);
+    await studio.publishChapter(an, ch[1]!);
+    expect(await notify.notificationsOf(binh.id)).toMatchObject([{ kind: "chapter", position: 2, chapter: "Chương 2", seen: false }]);
+    expect(await kinds(chi)).toEqual([]); expect(await kinds(an)).toEqual([]);
+    await studio.unpublishChapter(an, ch[1]!); expect(await notify.unseenCount(binh.id)).toBe(0);
+    await studio.publishChapter(an, ch[1]!); expect(await notify.unseenCount(binh.id)).toBe(1);
+    await admin.setHidden(id, true); expect(await kinds(binh)).toEqual([]);
+  });
+  it("bình luận báo tác giả, trả lời báo đúng người, không ai nhận tin của mình", async () => {
+    const chi = await person("Chi"), { ch } = await story(1);
+    const goc = await lib.addComment(binh.id, ch[0]!, "Gốc"); expect(await kinds(an)).toEqual(["comment"]); expect(await kinds(binh)).toEqual([]);
+    const tra = await lib.addComment(an.id, ch[0]!, "Tác giả trả lời", goc); expect(await kinds(binh)).toEqual(["reply"]); expect(await kinds(an)).toEqual(["comment"]);
+    await lib.addComment(chi.id, ch[0]!, "Chen vào", tra); expect(await kinds(an)).toEqual(["reply", "comment"]);
+    const roots = await catalog.commentsOf({ chapterId: ch[0]! }); expect(roots.map((r) => r.id)).toEqual([goc]);
+    expect((await catalog.repliesOf([goc])).get(goc)!.map((r) => r.body)).toEqual(["Tác giả trả lời", "Chen vào"]);
+    await admin.resolveReports(tra, true); expect(await kinds(binh)).toEqual([]);
+    await lib.deleteOwnComment(binh.id, goc); expect(await kinds(an)).toEqual([]);
+  });
+  it("không trả lời được bình luận ở chương khác hoặc đã ẩn", async () => {
+    const { ch } = await story(2), goc = await lib.addComment(binh.id, ch[0]!, "Gốc");
+    await expect(lib.addComment(an.id, ch[1]!, "x", goc)).rejects.toThrow("không còn");
+    await admin.resolveReports(goc, true); await expect(lib.addComment(an.id, ch[0]!, "x", goc)).rejects.toThrow("không còn");
+  });
+  it("đánh dấu đã xem không nuốt tin tới sau, không đụng tin người khác", async () => {
+    const { ch } = await story(1); await lib.addComment(binh.id, ch[0]!, "một");
+    const [n] = await notify.notificationsOf(an.id); await lib.addComment(binh.id, ch[0]!, "hai");
+    await notify.markSeen(binh.id, n!.id); expect(await notify.unseenCount(an.id)).toBe(2);
+    await notify.markSeen(an.id, n!.id); expect(await notify.unseenCount(an.id)).toBe(1);
+  });
+});
+
+describe("thống kê", () => {
+  it("đếm theo ngày và theo chương, không tính tác giả tự xem", async () => {
+    const { id, ch } = await story(2), other = await story(1, 0, "Truyện khác");
+    for (const u of [undefined, binh.id, an.id]) await lib.countRead(ch[0]!, "views", u);
+    await lib.countRead(ch[0]!, "finishes"); await lib.countRead(other.ch[0]!, "views"); await lib.setShelf(binh.id, id, true); await lib.addComment(binh.id, ch[0]!, "hay"); await lib.addComment(an.id, ch[0]!, "cảm ơn");
+    const old = (n: number) => day(new Date(Date.now() - n * 86_400_000));
+    await db().insert(s.chapterDays).values([{ chapterId: ch[1]!, day: old(6), views: 5, finishes: 1 }, { chapterId: ch[1]!, day: old(7), views: 9 }, { chapterId: ch[1]!, day: old(20), views: 100 }]);
+    const w = await stats.authorStats(an.id, 7, id);
+    expect(w).toMatchObject({ views: 7, finishes: 2, before: 9, comments: 1, followers: 1 });
+    expect(w.days).toHaveLength(7); expect(w.days[0]!.views).toBe(5); expect(w.days[6]!.views).toBe(2);
+    expect(w.chapters.map((c) => [c.position, c.views, c.finishes])).toEqual([[1, 2, 1], [2, 5, 1]]);
+    expect((await stats.authorStats(an.id, 30)).views).toBe(117);
+    expect(await stats.authorStats(binh.id, 7, id)).toMatchObject({ views: 0, chapters: [] });
+    expect((await catalog.storyBySlug("hieu-sach-tren-lung-rua"))?.id).toBe(id);
+  });
+});
+
+describe("tài khoản", () => {
+  it("đổi tên thì tìm theo tên mới ra truyện", async () => {
+    await story(1); await account.updateProfile(an.id, { name: "Đỗ Mây", bio: "Viết đêm" });
+    expect((await catalog.searchStories({ q: "do may" })).total).toBe(1);
+    expect(await catalog.authorPage(an.id)).toMatchObject({ name: "Đỗ Mây", bio: "Viết đêm", stories: [{ title: input.title }] });
+    expect(await catalog.authorPage(binh.id)).toBeNull();
+  });
+  it("đổi mật khẩu cần mật khẩu cũ, và đá các máy khác ra", async () => {
+    const here = await auth.openSession(an.id), there = await auth.openSession(an.id), u = (await auth.userOfSession(here.token))!;
+    await expect(auth.changePassword(u, here.token, "sai", "matkhaumoi")).rejects.toThrow("hiện tại không đúng");
+    expect(await auth.otherSessions(an.id, here.token)).toBe(1);
+    await auth.changePassword(u, here.token, "matkhau123", "matkhaumoi");
+    expect(await auth.userOfSession(here.token)).not.toBeNull(); expect(await auth.userOfSession(there.token)).toBeNull();
+    await expect(auth.login("an@vd.vn", "matkhau123")).rejects.toThrow("không đúng"); expect(await auth.login("an@vd.vn", "matkhaumoi")).toBe(an.id);
   });
 });

@@ -51,13 +51,37 @@ export function CommentForm({ chapterId }: { chapterId: number }) {
   const [s, act, busy] = useActionState<State, FormData>(sendComment, {});
   return (
     <form className="w" action={act}><input type="hidden" name="chapterId" value={chapterId} />
-      <textarea className="ta" name="body" id="binh-luan-moi" rows={3} maxLength={1000} required aria-label="Bình luận của bạn" placeholder="Bạn thấy chương này thế nào?" defaultValue={s.values?.body} key={s.error ? "loi" : "moi"} />
+      <textarea className="ta" name="body" rows={3} maxLength={1000} required aria-label="Bình luận của bạn" placeholder="Bạn thấy chương này thế nào?" defaultValue={s.values?.body} key={s.error ? "loi" : "moi"} />
       {s.error && <p className="err" role="alert">{s.error}</p>}
       <button className="b" disabled={busy}>Gửi bình luận</button></form>
   );
 }
-export const CommentTools = ({ id, own }: { id: number; own: boolean }) =>
-  own ? <Act className="" ask="Xóa thật" run={() => commentStep(id, "xoa")}>Xóa</Act> : <Act className="" run={() => commentStep(id, "bao-cao")}>Báo cáo</Act>;
+
+function ReplyForm({ to, prefill, close }: { to: number; prefill: string; close: () => void }) {
+  const [text, setText] = useState(prefill);
+  const [error, setError] = useState("");
+  const [busy, go] = useTransition();
+  const send = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    fd.set("chapterId", e.currentTarget.closest<HTMLElement>("[data-chapter]")!.dataset.chapter!); fd.set("replyTo", String(to));
+    go(async () => { const r = await sendComment({}, fd); if (r.error) setError(r.error); else close(); });
+  };
+  return (
+    <form className="w re" onSubmit={send}><textarea className="ta" name="body" rows={2} maxLength={1000} required autoFocus aria-label="Trả lời của bạn" value={text} onChange={(e) => setText(e.target.value)} onFocus={(e) => e.target.setSelectionRange(text.length, text.length)} />
+      {error && <p className="err" role="alert">{error}</p>}
+      <div className="acts"><button className="b" disabled={busy}>Gửi trả lời</button><button type="button" className="sb" onClick={close}>Thôi</button></div></form>
+  );
+}
+/** replyTo: chữ điền sẵn khi trả lời, để undefined thì không có nút trả lời. */
+export function CommentTools({ id, own, replyTo, hasReplies }: { id: number; own: boolean; replyTo?: string; hasReplies?: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <ReplyForm to={id} prefill={replyTo ?? ""} close={() => setOpen(false)} />;
+  return (
+    <div className="ct">{replyTo !== undefined && <button type="button" onClick={() => setOpen(true)}>Trả lời</button>}
+      {own ? <Act className="" ask={hasReplies ? "Xóa cả các trả lời" : "Xóa thật"} run={() => commentStep(id, "xoa")}>Xóa</Act> : <Act className="" run={() => commentStep(id, "bao-cao")}>Báo cáo</Act>}</div>
+  );
+}
 
 export function NewChapter({ storyId }: { storyId: number }) {
   const [s, act, busy] = useActionState<State, FormData>(addChapter.bind(null, storyId), {});

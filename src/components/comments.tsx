@@ -1,10 +1,16 @@
 import { timeLabel } from "@/lib/domain/time";
+import type { CommentRow } from "@/lib/services/catalog";
 import { CommentTools } from "./client";
 
-type Row = { id: number; body: string; createdAt: Date; userId: number; name: string; position: number };
-export function CommentList({ rows, me, showChapter }: { rows: Row[]; me?: number; showChapter?: boolean }) {
+type Props = { rows: CommentRow[]; authorId: number; me?: number; /** Có replies thì hiện cả cuộc trò chuyện và nút trả lời. */ replies?: Map<number, CommentRow[]>; showChapter?: boolean };
+export function CommentList({ rows, replies, authorId, me, showChapter }: Props) {
   const now = new Date();
-  return rows.map((c) => (
-    <article className="c1" key={c.id} style={{ maxWidth: "none", margin: 0, paddingInline: 0 }}><b>{c.name}</b> <span>{showChapter ? `chương ${c.position}, ` : ""}{timeLabel(c.createdAt, now)}</span><p>{c.body}</p>{me && <CommentTools id={c.id} own={c.userId === me} />}</article>
-  ));
+  const one = (c: CommentRow, kids: CommentRow[] = []) => (
+    <article className="c1" key={c.id} id={`bl-${c.id}`}>
+      <b>{c.name}</b> {c.userId === authorId && <em>Tác giả</em>} <span>{showChapter ? `chương ${c.position}, ` : ""}{timeLabel(c.createdAt, now)}</span><p>{c.body}</p>
+      {me && <CommentTools id={c.id} own={c.userId === me} replyTo={replies && (c.parentId && c.userId !== me ? `@${c.name} ` : "")} hasReplies={kids.length > 0} />}
+      {kids.length > 0 && <div className="kids">{kids.map((k) => one(k))}</div>}
+    </article>
+  );
+  return rows.map((c) => one(c, replies?.get(c.id)));
 }

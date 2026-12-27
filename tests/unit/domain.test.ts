@@ -3,7 +3,8 @@ import { swapTarget, whyNotPublish, whyNotUnpublish, type ChapterSlot } from "@/
 import { coverTitle, countWords, paragraphs, plain, slugify } from "@/lib/domain/text";
 import { parsePrefs, resumeAt, DEFAULT_PREFS } from "@/lib/domain/reader";
 import { safeNext } from "@/lib/domain/text";
-import { timeLabel } from "@/lib/domain/time";
+import { finishRate, ticks } from "@/lib/domain/chart";
+import { lastDays, timeLabel } from "@/lib/domain/time";
 
 describe("chữ", () => {
   it("bỏ dấu, kể cả đ", () => expect(plain("Đường Tới Hải Đăng")).toBe("duong toi hai dang"));
@@ -55,4 +56,13 @@ describe("trang đọc", () => {
     expect(safeNext("/tu?a=1")).toBe("/tu?a=1");
     for (const bad of ["//evil.vn", "/\\evil.vn", "https://evil.vn", "javascript:alert(1)", "", undefined, ["/a"]]) expect(safeNext(bad)).toBe("/");
   });
+});
+
+describe("biểu đồ", () => {
+  it("mốc trục tròn số và phủ hết", () => {
+    expect(ticks(0)).toEqual([0, 1]); expect(ticks(3)).toEqual([0, 1, 2, 3]); expect(ticks(87)).toEqual([0, 50, 100]);
+    for (const m of [1, 7, 19, 101, 999, 12345]) { const t = ticks(m); expect(t.at(-1)).toBeGreaterThanOrEqual(m); expect(t.length).toBeLessThanOrEqual(6); expect(t.every(Number.isInteger)).toBe(true); }
+  });
+  it("các ngày tính theo Việt Nam", () => expect(lastDays(3, new Date("2026-12-31T18:00:00Z"))).toEqual(["2026-12-30", "2026-12-31", "2027-01-01"]));
+  it("tỉ lệ đọc hết", () => { expect(finishRate({ views: 0, finishes: 0 })).toBeNull(); expect(finishRate({ views: 3, finishes: 1 })).toBe(33); expect(finishRate({ views: 1, finishes: 4 })).toBe(100); });
 });

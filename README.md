@@ -1,12 +1,14 @@
 # Hiên Truyện
 
+[![Kiểm tra](https://github.com/NguyenHoangViet666/hien-truyen/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenHoangViet666/hien-truyen/actions/workflows/ci.yml)
+
 Web đọc và viết truyện chữ tiếng Việt. Độc giả đọc, cất truyện vào tủ, bình luận. Tác giả viết nháp rồi đăng từng chương. Quản trị kiểm duyệt.
 
 ![Trang chủ](docs/anh/trang-chu.png)
 
-| Trang truyện | Bàn viết |
-| --- | --- |
-| ![Trang truyện](docs/anh/trang-truyen.png) | ![Bàn viết](docs/anh/ban-viet.png) |
+| Trang truyện | Bàn viết | Thống kê |
+| --- | --- | --- |
+| ![Trang truyện](docs/anh/trang-truyen.png) | ![Bàn viết](docs/anh/ban-viet.png) | ![Thống kê](docs/anh/thong-ke.png) |
 
 ## Có gì
 
@@ -14,10 +16,13 @@ Web đọc và viết truyện chữ tiếng Việt. Độc giả đọc, cất 
 - Tìm truyện không cần gõ dấu, lọc theo thể loại và tình trạng.
 - Trang đọc chỉnh được cỡ chữ, kiểu chữ, giãn dòng, bốn màu nền. Đoàn tàu trên đầu trang chạy theo chỗ đang đọc.
 - Đăng nhập thì chỗ đang đọc được giữ trên mọi máy. Đọc xong một chương thì nút "Đọc tiếp" dẫn sang chương kế.
+- Truyện trong tủ có chương mới, hay có người trả lời bình luận, là chuông báo. Bấm vào thì mở đúng chỗ.
 
 **Tác giả**
 - Bản nháp tự lưu. Chương đã đăng chỉ đổi khi bấm "Cập nhật chương", độc giả không thấy câu viết dở.
 - Mở một chương ở hai tab thì tab cũ không ghi đè được tab mới.
+- Thống kê 7, 30 hoặc 90 ngày: lượt đọc từng ngày, và tỉ lệ đọc hết của từng chương để thấy độc giả bỏ dở ở đâu.
+- Trả lời bình luận với nhãn "Tác giả", có trang riêng gom các truyện của mình.
 - Bìa chọn từ tám tranh giấy cắt, tên truyện tự chia dòng theo độ dài.
 
 **Quản trị**
@@ -40,7 +45,7 @@ npm run db:seed
 npm run dev
 ```
 
-Mở http://localhost:3000, vào trang Đăng nhập rồi bấm một trong ba nút tài khoản mẫu.
+Mở http://localhost:3000, vào trang Đăng nhập rồi bấm một trong ba nút tài khoản mẫu. Truyện, bình luận và lượt đọc trong dữ liệu này đều là mẫu.
 
 | Vai | Email | Mật khẩu |
 | --- | --- | --- |
@@ -58,6 +63,8 @@ npm run test:e2e   # chạy cả web bằng trình duyệt, xem hướng dẫn �
 
 `test:e2e` cần Playwright có sẵn trên máy: `npm install --no-save playwright && npx playwright install chromium`.
 
+GitHub Actions chạy cả ba bộ này ở mỗi lần push (`.github/workflows/ci.yml`).
+
 ## Cách tổ chức
 
 ```
@@ -73,7 +80,9 @@ Vài quyết định đáng nói:
 
 - **Chương đã đăng luôn liền nhau từ chương 1.** Chỉ đăng được chương kế tiếp và chỉ gỡ được chương mới nhất, nên độc giả không gặp mục lục thủng lỗ. Các thao tác này khóa dòng truyện trong transaction, bấm đăng hai lần cùng lúc chỉ tính một.
 - **Truyện công khai được xét ở một chỗ duy nhất** (`isPublic` trong `services/catalog.ts`). Truyện bị ẩn biến mất cùng lúc khỏi trang chủ, kho, tủ, trang đọc và bình luận.
-- **Đăng nhập tự viết, không thêm thư viện.** Mật khẩu băm bằng scrypt. Cookie giữ mã phiên ngẫu nhiên, database chỉ lưu bản băm của mã đó. Sai 8 lần thì chặn email đó 10 phút. Khóa tài khoản là các phiên đang mở mất hiệu lực ngay.
+- **Mỗi thông báo chỉ tới một lần.** Báo chương mới nằm chung transaction với việc đăng chương, nên không có chuyện đăng được mà không báo. Khóa duy nhất theo người nhận và nguồn tin giữ cho việc gỡ rồi đăng lại không làm phiền độc giả lần nữa.
+- **Lượt đọc gộp sẵn theo ngày** (bảng `chapter_days`), không lưu từng lượt, không lưu ai đã đọc. Ngày tính theo giờ Việt Nam. Tác giả tự xem truyện mình thì không tính.
+- **Đăng nhập tự viết, không thêm thư viện.** Mật khẩu băm bằng scrypt. Cookie giữ mã phiên ngẫu nhiên, database chỉ lưu bản băm của mã đó. Sai 8 lần thì chặn email đó 10 phút. Đổi mật khẩu thì các máy khác bị đăng xuất. Khóa tài khoản là các phiên đang mở mất hiệu lực ngay.
 
 ## Đưa lên mạng
 

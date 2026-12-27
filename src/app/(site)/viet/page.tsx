@@ -13,7 +13,7 @@ export default async function Desk() {
   );
   const list = await myStories(u);
   return (
-    <div className="in pg"><div className="hd"><h1>Bàn viết của {u.name}</h1><Link className="b" href="/viet/moi">Truyện mới</Link></div>
+    <div className="in pg"><div className="hd"><h1>Bàn viết của {u.name}</h1><div className="acts"><Link className="sb" href="/viet/thong-ke">Thống kê</Link><Link className="b" href="/viet/moi">Truyện mới</Link></div></div>
       {list.length ? <ul className="tb">{list.map((s) => (
         <li key={s.id}><Cover title={s.title} scene={s.scene} /><div className="g"><strong><Link href={`/viet/${s.id}`}>{s.title}</Link></strong><small>{s.chapterCount} chương đã đăng, {s.drafts} bản nháp, {s.views.toLocaleString("vi-VN")} lượt đọc</small></div>
           {s.hidden ? <span className="bdg no">Quản trị đang ẩn</span> : s.chapterCount ? <Link className="sb" href={`/truyen/${s.slug}`}>Xem trên web</Link> : <span className="bdg">Chưa đăng</span>}</li>

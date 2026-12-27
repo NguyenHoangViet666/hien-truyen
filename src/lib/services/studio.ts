@@ -7,6 +7,7 @@ import { swapTarget, whyNotPublish, whyNotUnpublish } from "../domain/chapters";
 import { countWords, plain, slugify } from "../domain/text";
 import { UserError } from "../errors";
 import type { SessionUser } from "./auth";
+import { notifyChapter } from "./notify";
 
 export type StoryInput = { title: string; summary: string; schedule: string; scene: Scene; finished: boolean; genres: Genre[] };
 type Author = Pick<SessionUser, "id" | "name">;
@@ -53,7 +54,7 @@ export async function myChapter(user: Author, chapterId: number) {
   return c ?? null;
 }
 
-const searchText = (title: string, author: string) => plain(`${title} ${author}`).slice(0, 200);
+export const searchText = (title: string, author: string) => plain(`${title} ${author}`).slice(0, 200);
 
 export async function createStory(user: Author, input: StoryInput) {
   const { genres, ...rest } = input;
@@ -121,6 +122,7 @@ export const publishChapter = (user: Author, chapterId: number) =>
     if (why) throw new UserError(why);
     await tx.update(chapters).set({ status: "published", publishedAt: new Date() }).where(eq(chapters.id, chapterId));
     await recount(tx, storyId);
+    await notifyChapter(tx, storyId, chapterId);
   });
 
 export const unpublishChapter = (user: Author, chapterId: number) =>

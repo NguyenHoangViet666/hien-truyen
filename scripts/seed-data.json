@@ -47,13 +47,15 @@
   "comments": [
    {
     "name": "Nhím Còi",
-    "body": "Con diệc giữ chỗ mà nói như bác trông xe trường mình, đọc đến đó cười sặc."
+    "body": "Con diệc giữ chỗ mà nói như bác trông xe trường mình, đọc đến đó cười sặc.",
+    "reply": "Bác trông xe chỗ mình cũng đọc báo che mặt y như vậy, mình chép nguyên."
    },
    {
     "name": "thu.muon",
     "body": "Trả tiền bằng một buổi chiều không dùng tới. Ý này hay mà buồn ghê."
    }
-  ]
+  ],
+  "bio": "Viết truyện cho người hay lỡ chuyến. Ban ngày soát vé thư viện, ban đêm soát chính tả."
  },
  {
   "scene": "pho",
@@ -96,6 +98,11 @@
    {
     "name": "kem dừa",
     "body": "Đói. Truyện này không nên đọc lúc nửa đêm."
+   },
+   {
+    "name": "Bạn đọc thử",
+    "body": "Buộc rồng ngoài cột điện thì ai trông rồng vậy bác?",
+    "reply": "Cột điện trông. Rồng ngại điện lắm."
    }
   ]
  },

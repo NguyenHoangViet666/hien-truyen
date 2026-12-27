@@ -1,0 +1,41 @@
+name: Kiểm tra
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+env:
+  DATABASE_URL: mysql://root:root@127.0.0.1:3306/hien_truyen
+  TEST_DATABASE_URL: mysql://root:root@127.0.0.1:3306/hien_truyen_test
+  DEMO_LOGIN: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: hien_truyen }
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Kiểu dữ liệu, lint, unit test
+        run: npm run check
+      - name: Nghiệp vụ trên MySQL thật
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot -e "create database hien_truyen_test"
+          npm run test:int
+      - name: Build
+        run: npm run db:migrate && npm run db:seed && npm run build
+      - name: Chạy cả web bằng trình duyệt
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          npm start &
+          curl --retry 30 --retry-connrefused --retry-delay 1 -sf -o /dev/null http://localhost:3000
+          npm run test:e2e

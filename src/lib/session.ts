@@ -6,8 +6,10 @@ import { closeSession, openSession, userOfSession, type SessionUser } from "./se
 
 const NAME = "hien_phien";
 
+export const sessionToken = async () => (await cookies()).get(NAME)?.value;
+
 export const currentUser = cache(async (): Promise<SessionUser | null> => {
-  const token = (await cookies()).get(NAME)?.value;
+  const token = await sessionToken();
   return token ? userOfSession(token) : null;
 });
 

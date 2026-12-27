@@ -29,10 +29,12 @@ export function Reader({ chapterId, title, home, prev, next, signedIn, start, pr
 
   useEffect(() => {
     const a = art.current!;
-    if (start > 3 && start < DONE) scrollTo(0, (start / 100) * (a.offsetTop + a.offsetHeight - innerHeight));
-    try { const k = `hien.xem.${chapterId}`; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); send({ chapterId }); } } catch { /* trình duyệt chặn lưu trữ thì bỏ qua lượt xem */ }
+    // Vào từ thông báo thì trình duyệt đã đưa tới đúng bình luận, đừng kéo đi chỗ khác.
+    if (!location.hash && start > 3 && start < DONE) scrollTo(0, (start / 100) * (a.offsetTop + a.offsetHeight - innerHeight));
+    const once = (viec: "mo" | "xong") => { try { const k = `hien.${viec}.${chapterId}`; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); send({ viec, chapterId }); } } catch { /* trình duyệt chặn lưu trữ thì thôi, không đếm */ } };
+    once("mo");
     let timer = 0, sent = -1;
-    const save = () => { clearTimeout(timer); const v = Math.round(percent()); if (signedIn && v !== sent) { sent = v; send({ chapterId, percent: v }); } };
+    const save = () => { clearTimeout(timer); const v = Math.round(percent()); if (signedIn && v !== sent) { sent = v; send({ viec: "cho-doc", chapterId, percent: v }); } if (v >= DONE) once("xong"); };
     const move = () => { draw(); clearTimeout(timer); timer = window.setTimeout(save, 900); };
     const leave = () => { if (document.visibilityState === "hidden") save(); };
     move();

@@ -11,12 +11,12 @@ export const Logo = () => (
 
 type Book = { id: number; slug: string; title: string; scene: Scene; author: string };
 /** Sách trên kệ cao thấp khác nhau, tính theo id nên không nhảy giữa các lần tải. */
-export const Books = ({ items, morph = true, extra }: { items: Book[]; morph?: boolean; extra?: (b: Book) => React.ReactNode }) => (
+export const Books = ({ items, morph = true, author = true, extra }: { items: Book[]; morph?: boolean; author?: boolean; extra?: (b: Book) => React.ReactNode }) => (
   <div className="books">
     {items.map((b) => (
       <Link key={b.id} className="bk" href={`/truyen/${b.slug}`} transitionTypes={["mo-sach"]}>
         <div className="stand"><Cover title={b.title} scene={b.scene} morph={morph ? b.slug : undefined} width={`${90 + ((b.id * 7) % 11)}%`} /></div>
-        <div className="plank" /><b>{b.title}</b><span>{b.author}</span>{extra?.(b)}
+        <div className="plank" /><b>{b.title}</b>{author && <span>{b.author}</span>}{extra?.(b)}
       </Link>
     ))}
   </div>

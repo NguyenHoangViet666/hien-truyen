@@ -6,11 +6,13 @@ import { DEMO, demoOn } from "@/lib/demo";
 import { GENRE_KEYS, SCENE_KEYS } from "@/lib/domain/catalog";
 import { safeNext } from "@/lib/domain/text";
 import { UserError } from "@/lib/errors";
+import { mustOwn, updateProfile } from "@/lib/services/account";
 import * as admin from "@/lib/services/admin";
 import * as auth from "@/lib/services/auth";
 import * as library from "@/lib/services/library";
+import * as notify from "@/lib/services/notify";
 import * as studio from "@/lib/services/studio";
-import { currentUser, requireAdmin, requireAuthor, requireUser, signInAs, signOutNow } from "@/lib/session";
+import { currentUser, requireAdmin, requireAuthor, requireUser, sessionToken, signInAs, signOutNow } from "@/lib/session";
 
 export type State = { error?: string; ok?: string; values?: Record<string, string> };
 
@@ -26,11 +28,13 @@ const id = z.coerce.number().int().positive();
 const text = (max: number, need: string) => z.string().trim().min(1, need).max(max, `Dài quá, tối đa ${max} ký tự`);
 const email = z.string().trim().max(190).pipe(z.email("Email chưa đúng"));
 
+const newPassword = z.string().min(8, "Mật khẩu cần ít nhất 8 ký tự").max(200, "Mật khẩu dài quá");
+
 /* ---------- tài khoản ---------- */
 export async function signUp(_: State, fd: FormData): Promise<State> {
   const values = { name: String(fd.get("name") ?? ""), email: String(fd.get("email") ?? "") };
   const r = await attempt(async () => {
-    const v = z.object({ name: text(60, "Nhập tên hiển thị"), email, password: z.string().min(8, "Mật khẩu cần ít nhất 8 ký tự").max(200, "Mật khẩu dài quá") }).parse(Object.fromEntries(fd));
+    const v = z.object({ name: text(60, "Nhập tên hiển thị"), email, password: newPassword }).parse(Object.fromEntries(fd));
     await signInAs(await auth.register(v));
   });
   if (r.error) return { ...r, values };
@@ -60,6 +64,35 @@ export async function startWriting() {
   redirect("/viet");
 }
 
+export async function saveProfile(_: State, fd: FormData): Promise<State> {
+  const u = await requireUser("/tai-khoan"), values = { name: String(fd.get("name") ?? ""), bio: String(fd.get("bio") ?? "") };
+  const r = await attempt(async () => {
+    mustOwn(u);
+    await updateProfile(u.id, z.object({ name: text(60, "Nhập tên hiển thị"), bio: z.string().trim().max(300, "Giới thiệu dài quá, tối đa 300 ký tự") }).parse(values));
+    refresh();
+    return { ok: "Đã lưu hồ sơ" };
+  });
+  return r.error ? { ...r, values } : r;
+}
+export async function changePassword(_: State, fd: FormData): Promise<State> {
+  const u = await requireUser("/tai-khoan");
+  return attempt(async () => {
+    mustOwn(u);
+    const v = z.object({ current: z.string().min(1, "Nhập mật khẩu hiện tại").max(200, "Mật khẩu hiện tại không đúng"), next: newPassword }).parse(Object.fromEntries(fd));
+    await auth.changePassword(u, (await sessionToken())!, v.current, v.next);
+    refresh();
+    return { ok: "Đã đổi mật khẩu" };
+  });
+}
+export async function closeOthers(): Promise<State> {
+  const u = await requireUser("/tai-khoan");
+  return attempt(async () => { mustOwn(u); await auth.closeOtherSessions(u.id, (await sessionToken())!); return { ok: "Đã đăng xuất các máy khác" }; });
+}
+export async function markSeen(upTo: number) {
+  const u = await currentUser();
+  if (u) await notify.markSeen(u.id, id.parse(upTo));
+}
+
 /* ---------- độc giả ---------- */
 export async function setShelf(storyId: number, on: boolean): Promise<State> {
   const u = await currentUser();
@@ -70,8 +103,9 @@ export async function sendComment(_: State, fd: FormData): Promise<State> {
   const u = await currentUser();
   if (!u) return { error: "Đăng nhập để bình luận" };
   const r = await attempt(async () => {
-    await library.addComment(u.id, id.parse(fd.get("chapterId")), text(1000, "Viết gì đó rồi hẵng gửi").parse(fd.get("body")));
+    await library.addComment(u.id, id.parse(fd.get("chapterId")), text(1000, "Viết gì đó rồi hẵng gửi").parse(fd.get("body")), fd.has("replyTo") ? id.parse(fd.get("replyTo")) : undefined);
     refresh();
+    return { ok: "Đã gửi" };
   });
   return r.error ? { ...r, values: { body: String(fd.get("body") ?? "") } } : r;
 }

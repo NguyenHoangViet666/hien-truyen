@@ -28,14 +28,14 @@ export default async function StoryPage({ params, searchParams }: PageProps<"/tr
   return (
     <>
       <section className="top" style={{ background: SCENES[s.scene].band }}><div className="in"><Cover title={s.title} scene={s.scene} morph={s.slug} />
-        <div><h1>{s.title}</h1><p className="by">{s.author}</p><p className="syn">{s.summary}</p>
+        <div><h1>{s.title}</h1><p className="by"><Link href={`/tac-gia/${s.authorId}`}>{s.author}</Link></p><p className="syn">{s.summary}</p>
           <ul className="tags">{s.genres.map((g) => <li key={g}>{GENRES[g]}</li>)}<li>{s.chapterCount} chương</li><li>{s.finished ? "Đã hoàn thành" : s.schedule ? `Đang ra, ${s.schedule}` : "Đang ra"}</li></ul>
           <div className="row"><Link className="b" style={{ background: "var(--sun)", color: "var(--plum)", boxShadow: "0 4px 0 #0005" }} href={`${here}/${at}`}>{last ? `Đọc tiếp chương ${at}` : "Đọc chương 1"}</Link><ShelfButton storyId={s.id} on={saved} back={here} />{u?.id === s.authorId && <Link className="b w" href={`/viet/${s.id}`}>Sửa truyện</Link>}</div>
         </div></div><Edge fill="var(--bg)" /></section>
       <div className="in body">
         <section><div className="hd"><h2>Mục lục</h2>{s.chapters.length > 1 && <Link className="sb" scroll={false} href={newest ? here : `${here}?xep=moi`}>{newest ? "Cũ nhất trước" : "Mới nhất trước"}</Link>}</div>
           <ol className="ch">{list.map((c) => <li key={c.id}><Link href={`${here}/${c.position}`}><i>{c.position}</i><b>{c.title}</b><small>{read.has(c.id) ? "Đã đọc" : `${readingMinutes(c.words)} phút đọc`}</small></Link></li>)}</ol></section>
-        <section><div className="hd"><h2>Độc giả nói gì</h2></div>{cm.length ? <CommentList rows={cm} me={u?.id} showChapter /> : <p className="empty">Chưa có bình luận. Đọc xong một chương rồi viết vài dòng nhé.</p>}</section>
+        <section><div className="hd"><h2>Độc giả nói gì</h2></div>{cm.length ? <CommentList rows={cm} authorId={s.authorId} me={u?.id} showChapter /> : <p className="empty">Chưa có bình luận. Đọc xong một chương rồi viết vài dòng nhé.</p>}</section>
       </div>
       {near.length > 0 && <><Edge fill="var(--sea)" /><section className="shelf"><div className="in"><h2 style={{ marginBottom: 30 }}>Cùng kệ với truyện này</h2><Books items={near} morph={false} /></div></section></>}
     </>

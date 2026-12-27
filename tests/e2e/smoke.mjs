@@ -19,7 +19,7 @@ const open = async (viewport = { width: 1280, height: 860 }) => {
   return page;
 };
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); };
-const demo = async (page, label) => { await page.goto("/dang-nhap"); await page.getByRole("button", { name: label }).click(); await page.getByRole("button", { name: "Đăng xuất" }).waitFor(); };
+const demo = async (page, label) => { await page.goto("/dang-nhap"); await page.getByRole("button", { name: label }).click(); await page.locator(".nav .me").waitFor(); };
 const test = async (name, run) => { step = name; try { await run(); console.log(`đạt   ${name}`); } catch (e) { problems.push(`${name}: ${e.message}`); console.log(`HỎNG  ${name}`); } };
 const see = (page, text) => page.getByText(text).first().waitFor();
 
@@ -46,10 +46,13 @@ await test("khách không vào được tủ, bàn viết, quản trị", async 
 await test("đăng ký, sai mật khẩu, đăng nhập lại", async () => {
   const p = await open(), mail = `moi-${stamp}@vd.vn`;
   await p.goto("/dang-ky"); await p.getByLabel("Tên hiển thị").fill("Người Mới"); await p.getByLabel("Email").fill(mail); await p.getByLabel("Mật khẩu").fill("matkhau-dai"); await p.getByRole("button", { name: "Tạo tài khoản" }).click();
-  await p.getByRole("button", { name: "Đăng xuất" }).click(); await p.getByRole("link", { name: "Đăng nhập" }).click(); await p.waitForURL(/dang-nhap/); await shot(p, "dang-nhap");
+  await p.locator(".nav .me").click(); await p.getByRole("button", { name: "Đăng xuất", exact: true }).click(); await p.getByRole("link", { name: "Đăng nhập" }).click(); await p.waitForURL(/dang-nhap/); await shot(p, "dang-nhap");
   await p.getByLabel("Email").fill(mail); await p.getByLabel("Mật khẩu").fill("sai-be-bet"); await p.getByRole("button", { name: "Đăng nhập", exact: true }).click(); await see(p, "Email hoặc mật khẩu không đúng");
   assert.equal(await p.getByLabel("Email").inputValue(), mail);
-  await p.getByLabel("Mật khẩu").fill("matkhau-dai"); await p.getByRole("button", { name: "Đăng nhập", exact: true }).click(); await p.getByRole("button", { name: "Đăng xuất" }).waitFor();
+  await p.getByLabel("Mật khẩu").fill("matkhau-dai"); await p.getByRole("button", { name: "Đăng nhập", exact: true }).click(); await p.locator(".nav .me").waitFor();
+  await p.goto("/tai-khoan"); await p.getByLabel("Tên hiển thị").fill("Tên Khác"); await p.getByRole("button", { name: "Lưu hồ sơ" }).click(); await see(p, "Đã lưu hồ sơ"); await p.getByRole("heading", { level: 1, name: "Tên Khác" }).waitFor(); await shot(p, "tai-khoan");
+  await p.getByLabel("Mật khẩu hiện tại").fill("sai-be-bet"); await p.getByLabel("Mật khẩu mới").fill("matkhau-khac"); await p.getByRole("button", { name: "Đổi mật khẩu" }).click(); await see(p, "Mật khẩu hiện tại không đúng");
+  await p.getByLabel("Mật khẩu hiện tại").fill("matkhau-dai"); await p.getByLabel("Mật khẩu mới").fill("matkhau-khac"); await p.getByRole("button", { name: "Đổi mật khẩu" }).click(); await see(p, "Đã đổi mật khẩu");
 });
 await test("độc giả cất truyện, đọc hết chương, tủ nhớ chỗ đang đọc", async () => {
   await demo(reader, "Vào vai độc giả"); await reader.goto("/truyen/chuyen-tau-cuoi-den-ga-mua-ha");
@@ -86,6 +89,31 @@ await test("bình luận, báo cáo, quản trị ẩn", async () => {
   await boss.locator("li", { hasText: stamp }).getByRole("button", { name: "Ẩn bình luận" }).click(); await boss.getByText(text).waitFor({ state: "detached" });
   await guest.reload(); assert.equal(await guest.getByText(text).count(), 0);
 });
+await test("cất truyện thì được báo chương mới, chuông hết số khi đã xem", async () => {
+  const path = new URL(guest.url()).pathname.replace(/\/1$/, "");
+  await reader.goto("/thong-bao"); await shot(reader, "thong-bao-mobile"); await reader.goto(path); await reader.getByRole("button", { name: "Cất vào tủ" }).click(); await reader.getByRole("button", { name: "Bỏ khỏi tủ" }).waitFor();
+  await author.goto("/viet"); await author.getByRole("link", { name: title }).click(); await author.getByLabel("Tên chương mới").fill("Kim giờ đi tìm"); await author.getByRole("button", { name: "Thêm chương" }).click(); await author.waitForURL(/\/viet\/\d+\/\d+$/);
+  await author.getByLabel("Nội dung chương").fill("Nó tìm cả đêm."); await author.getByRole("button", { name: "Đăng chương" }).click(); await author.getByRole("link", { name: "Xem trên web" }).waitFor();
+  await reader.goto("/kho"); await reader.getByRole("link", { name: "Thông báo, 1 tin mới" }).click(); await reader.getByRole("link", { name: /Kim giờ đi tìm/ }).click(); await reader.waitForURL(/\/2$/);
+  await reader.goto("/kho"); await reader.getByRole("link", { name: "Thông báo", exact: true }).waitFor();
+});
+await test("trả lời bình luận, người kia được báo và mở đúng chỗ", async () => {
+  await reader.goto(new URL(guest.url()).pathname); await reader.getByLabel("Bình luận của bạn").fill(`Hỏi tác giả ${stamp}`); await reader.getByRole("button", { name: "Gửi bình luận" }).click(); await see(reader, `Hỏi tác giả ${stamp}`);
+  await author.goto("/thong-bao"); await author.getByRole("link", { name: new RegExp(`Hỏi tác giả ${stamp}`) }).click(); await author.waitForURL(/#bl-\d+$/);
+  const root = author.locator(".cms > .c1", { hasText: `Hỏi tác giả ${stamp}` }); await root.waitFor(); assert.ok(await root.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), "bình luận nằm ngoài màn hình");
+  await root.getByRole("button", { name: "Trả lời" }).click(); await author.getByLabel("Trả lời của bạn").fill(`Tác giả đáp ${stamp}`); await shot(author, "tra-loi"); await author.getByRole("button", { name: "Gửi trả lời" }).click(); await author.locator(".kids .c1", { hasText: `Tác giả đáp ${stamp}` }).getByText("Tác giả", { exact: true }).waitFor();
+  await reader.goto("/thong-bao"); await see(reader, "Vũ Khánh Linh trả lời bạn");
+});
+await test("thống kê đếm khách, không đếm tác giả, rê chuột ra số", async () => {
+  await author.goto("/viet/thong-ke"); await shot(author, "thong-ke"); await author.getByRole("link", { name: title }).click(); await author.waitForURL(/truyen=/); await author.locator(".sb[aria-current]", { hasText: title }).waitFor();
+  const seen = Number(await author.locator(".nums dd").first().innerText()); assert.ok(seen >= 2 && seen <= 4, `đếm ra ${seen}`);
+  await author.locator(".dc .plot").focus(); await author.keyboard.press("End"); await see(author, `${seen} lượt đọc`);
+  await reader.goto("/viet/thong-ke"); assert.equal(new URL(reader.url()).pathname, "/viet");
+});
+await test("trang tác giả, và tài khoản mẫu không cho đổi mật khẩu", async () => {
+  await guest.goto(new URL(guest.url()).pathname.replace(/\/1$/, "")); await guest.locator(".by a").click(); await guest.waitForURL(/\/tac-gia\/\d+$/); await guest.getByRole("heading", { level: 1, name: "Vũ Khánh Linh" }).waitFor(); await shot(guest, "tac-gia"); await guest.goBack(); await guest.getByRole("link", { name: "Đọc chương 1" }).click(); await guest.waitForURL(/\/1$/);
+  await reader.goto("/tai-khoan"); await see(reader, "tài khoản mẫu nhiều người dùng chung"); assert.equal(await reader.getByLabel("Mật khẩu mới").count(), 0);
+});
 await test("quản trị ẩn truyện thì cả trang truyện lẫn trang đọc đều 404", async () => {
   await boss.goto("/quan-tri"); const row = boss.locator(".tb li", { hasText: title }); await row.getByRole("button", { name: "Ẩn truyện" }).click(); await row.getByRole("button", { name: "Ẩn thật" }).click(); await row.getByText("Đang ẩn").waitFor();
   const path = new URL(guest.url()).pathname; for (const p of [path, path.replace(/\/1$/, "")]) assert.equal((await guest.goto(p)).status(), 404);
@@ -94,9 +122,9 @@ await test("quản trị ẩn truyện thì cả trang truyện lẫn trang đ�
 await test("không trang nào tràn ngang ở 360px", async () => {
   await author.goto("/viet"); const edit = await author.getByRole("link", { name: "Chuyến tàu cuối đến ga Mùa Hạ" }).getAttribute("href");
   await author.goto(edit); const write = await author.getByRole("link", { name: "3. Ga Que Kem" }).getAttribute("href");
-  for (const [p, urls] of [[boss, ["/", "/kho", "/tu", "/quan-tri", "/quan-tri?muc=nguoi-dung", "/truyen/chuyen-tau-cuoi-den-ga-mua-ha", "/truyen/chuyen-tau-cuoi-den-ga-mua-ha/1"]], [author, ["/viet", "/viet/moi", edit, write]], [guest, ["/dang-nhap", "/dang-ky"]]]) {
+  for (const [p, urls] of [[boss, ["/", "/kho", "/tu", "/thong-bao", "/tai-khoan", "/quan-tri", "/quan-tri?muc=nguoi-dung", "/truyen/chuyen-tau-cuoi-den-ga-mua-ha", "/truyen/chuyen-tau-cuoi-den-ga-mua-ha/1"]], [author, ["/viet", "/viet/moi", "/viet/thong-ke", "/viet/thong-ke?ngay=90", "/thong-bao", edit, write]], [guest, ["/dang-nhap", "/dang-ky"]]]) {
     await p.setViewportSize({ width: 360, height: 780 });
-    for (const u of urls) { assert.equal((await p.goto(u)).status(), 200, u); const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, `${u} tràn ${over}px`); if (["/", edit, write].includes(u)) await shot(p, `360-${u === "/" ? "trang-chu" : u === edit ? "sua-truyen" : "viet-chuong"}`); }
+    for (const u of urls) { assert.equal((await p.goto(u)).status(), 200, u); const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, `${u} tràn ${over}px`); const name = { "/": "trang-chu", "/viet/thong-ke": "thong-ke", [edit]: "sua-truyen", [write]: "viet-chuong" }[u]; if (name) await shot(p, `360-${name}`); }
   }
 });
 await browser.close();

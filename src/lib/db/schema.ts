@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, char, datetime, index, int, mediumtext, mysqlEnum, mysqlTable, primaryKey, tinyint, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { boolean, char, date, datetime, index, int, mediumtext, mysqlEnum, mysqlTable, primaryKey, tinyint, uniqueIndex, varchar, type AnyMySqlColumn } from "drizzle-orm/mysql-core";
 import { GENRE_KEYS, SCENE_KEYS, type Genre, type Scene } from "../domain/catalog";
 
 const id = () => int().autoincrement().primaryKey();
@@ -9,6 +9,8 @@ export const users = mysqlTable("users", {
   id: id(),
   email: varchar({ length: 190 }).notNull(),
   name: varchar({ length: 60 }).notNull(),
+  /** Vài dòng giới thiệu, hiện ở trang tác giả. */
+  bio: varchar({ length: 300 }).notNull().default(""),
   passwordHash: varchar({ length: 200 }).notNull(),
   role: mysqlEnum(["reader", "author", "admin"]).notNull().default("reader"),
   locked: boolean().notNull().default(false),
@@ -90,10 +92,12 @@ export const comments = mysqlTable("comments", {
   id: id(),
   chapterId: int().notNull().references(() => chapters.id, { onDelete: "cascade" }),
   userId: int().notNull().references(() => users.id, { onDelete: "cascade" }),
+  /** Bình luận gốc mà dòng này trả lời. Chỉ có một tầng: trả lời một câu trả lời vẫn gắn vào gốc. */
+  parentId: int().references((): AnyMySqlColumn => comments.id, { onDelete: "cascade" }),
   body: varchar({ length: 1000 }).notNull(),
   hidden: boolean().notNull().default(false),
   createdAt: created(),
-}, (t) => [index("comments_chapter").on(t.chapterId, t.createdAt)]);
+}, (t) => [index("comments_chapter").on(t.chapterId, t.createdAt), index("comments_parent").on(t.parentId)]);
 
 export const reports = mysqlTable("reports", {
   commentId: int().notNull().references(() => comments.id, { onDelete: "cascade" }),
@@ -101,6 +105,26 @@ export const reports = mysqlTable("reports", {
   resolved: boolean().notNull().default(false),
   createdAt: created(),
 }, (t) => [primaryKey({ columns: [t.commentId, t.userId] })]);
+
+/** ref là "chuong:12" hoặc "binh-luan:34". Mỗi người chỉ nhận một thông báo cho mỗi ref, gỡ rồi đăng lại chương cũng không báo hai lần. */
+export const notifications = mysqlTable("notifications", {
+  id: id(),
+  userId: int().notNull().references(() => users.id, { onDelete: "cascade" }),
+  kind: mysqlEnum(["chapter", "comment", "reply"]).notNull(),
+  ref: varchar({ length: 40 }).notNull(),
+  chapterId: int().notNull().references(() => chapters.id, { onDelete: "cascade" }),
+  commentId: int().references(() => comments.id, { onDelete: "cascade" }),
+  seen: boolean().notNull().default(false),
+  createdAt: created(),
+}, (t) => [uniqueIndex("notifications_once").on(t.userId, t.ref), index("notifications_unseen").on(t.userId, t.seen)]);
+
+/** Lượt mở và lượt đọc hết của từng chương, gộp theo ngày giờ Việt Nam. */
+export const chapterDays = mysqlTable("chapter_days", {
+  chapterId: int().notNull().references(() => chapters.id, { onDelete: "cascade" }),
+  day: date({ mode: "string" }).notNull(),
+  views: int().notNull().default(0),
+  finishes: int().notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.chapterId, t.day] })]);
 
 export type User = typeof users.$inferSelect;
 export type Role = User["role"];

@@ -1,11 +1,11 @@
-import { and, asc, desc, eq, exists, inArray, isNotNull, like, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, exists, inArray, isNotNull, isNull, like, ne, sql, type SQL } from "drizzle-orm";
 import { db } from "../db";
 import { chapters, comments, stories, storyGenres, users } from "../db/schema";
 import type { Genre } from "../domain/catalog";
 import { plain } from "../domain/text";
 
 const card = {
-  id: stories.id, slug: stories.slug, title: stories.title, scene: stories.scene, author: users.name,
+  id: stories.id, slug: stories.slug, title: stories.title, scene: stories.scene, author: users.name, authorId: stories.authorId,
   summary: stories.summary, chapterCount: stories.chapterCount, finished: stories.finished, lastPublishedAt: stories.lastPublishedAt,
 };
 export type StoryCard = { [K in keyof typeof card]: (typeof card)[K]["_"]["data"] } & { lastPublishedAt: Date | null };
@@ -44,7 +44,7 @@ export const latestChapters = (limit: number) =>
     .where(isPublic).orderBy(desc(stories.lastPublishedAt)).limit(limit);
 
 export async function storyBySlug(slug: string) {
-  const [s] = await db().select({ ...card, authorId: stories.authorId, schedule: stories.schedule })
+  const [s] = await db().select({ ...card, schedule: stories.schedule })
     .from(stories).innerJoin(users, eq(users.id, stories.authorId)).where(and(eq(stories.slug, slug), isPublic));
   if (!s) return null;
   const [genres, list] = await Promise.all([
@@ -68,9 +68,28 @@ export async function similarStories(s: { id: number; genres: Genre[] }, limit =
   return cards().where(and(isPublic, ne(stories.id, s.id))).orderBy(desc(shared), desc(stories.lastPublishedAt)).limit(limit);
 }
 
+export async function authorPage(id: number) {
+  const [u] = await db().select({ id: users.id, name: users.name, bio: users.bio }).from(users).where(eq(users.id, id));
+  if (!u) return null;
+  const list = await cards().where(and(isPublic, eq(stories.authorId, id))).orderBy(desc(stories.lastPublishedAt));
+  return list.length ? { ...u, stories: list } : null;
+}
+
+const commentRow = { id: comments.id, parentId: comments.parentId, body: comments.body, createdAt: comments.createdAt, userId: comments.userId, name: users.name, position: chapters.position };
+const commentRows = () => db().select(commentRow).from(comments).innerJoin(users, eq(users.id, comments.userId)).innerJoin(chapters, eq(chapters.id, comments.chapterId)).$dynamic();
+
+/** Bình luận gốc, mới nhất trước. */
 export const commentsOf = (where: { chapterId: number } | { storyId: number }, limit = 100) =>
-  db().select({ id: comments.id, body: comments.body, createdAt: comments.createdAt, userId: comments.userId, name: users.name, position: chapters.position })
-    .from(comments).innerJoin(users, eq(users.id, comments.userId)).innerJoin(chapters, eq(chapters.id, comments.chapterId))
-    .where(and(eq(comments.hidden, false), eq(chapters.status, "published"),
-      "chapterId" in where ? eq(comments.chapterId, where.chapterId) : eq(chapters.storyId, where.storyId)))
+  commentRows().where(and(isNull(comments.parentId), eq(comments.hidden, false), eq(chapters.status, "published"),
+    "chapterId" in where ? eq(comments.chapterId, where.chapterId) : eq(chapters.storyId, where.storyId)))
     .orderBy(desc(comments.createdAt), desc(comments.id)).limit(limit);
+export type CommentRow = Awaited<ReturnType<typeof commentsOf>>[number];
+
+/** Câu trả lời của các bình luận gốc, cũ trước, để đọc xuôi như một cuộc nói chuyện. */
+export async function repliesOf(rootIds: number[]) {
+  const by = new Map<number, CommentRow[]>();
+  if (!rootIds.length) return by;
+  for (const r of await commentRows().where(and(inArray(comments.parentId, rootIds), eq(comments.hidden, false))).orderBy(asc(comments.createdAt), asc(comments.id)))
+    by.set(r.parentId!, [...(by.get(r.parentId!) ?? []), r]);
+  return by;
+}

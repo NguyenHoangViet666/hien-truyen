@@ -8,6 +8,13 @@
       "when": 1798349347920,
       "tag": "0000_goofy_silver_centurion",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1798361899268,
+      "tag": "0001_thong_bao_va_thong_ke",
+      "breakpoints": true
     }
   ]
 }

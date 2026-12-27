@@ -1,5 +1,5 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
 import { db } from "../db";
 import { loginFailures, sessions, users, type User } from "../db/schema";
 import { UserError } from "../errors";
@@ -42,7 +42,8 @@ export async function register(input: { name: string; email: string; password: s
   }
 }
 
-export async function login(rawEmail: string, password: string): Promise<number> {
+/** Kiểm email và mật khẩu, có chặn khi sai quá nhiều lần. */
+async function checkPassword(rawEmail: string, password: string, wrong: string): Promise<User> {
   const email = rawEmail.toLowerCase();
   const now = new Date();
   const [fail] = await db().select().from(loginFailures).where(and(eq(loginFailures.email, email), gt(loginFailures.resetAt, now)));
@@ -55,10 +56,15 @@ export async function login(rawEmail: string, password: string): Promise<number>
     await db().insert(loginFailures).values({ email, count: 1, resetAt }).onDuplicateKeyUpdate({
       set: { count: sql`if(${loginFailures.resetAt} > ${now}, ${loginFailures.count} + 1, 1)`, resetAt },
     });
-    throw new UserError("Email hoặc mật khẩu không đúng");
+    throw new UserError(wrong);
   }
-  if (u.locked) throw new UserError("Tài khoản này đang bị khóa");
   await db().delete(loginFailures).where(eq(loginFailures.email, email));
+  return u;
+}
+
+export async function login(email: string, password: string): Promise<number> {
+  const u = await checkPassword(email, password, "Email hoặc mật khẩu không đúng");
+  if (u.locked) throw new UserError("Tài khoản này đang bị khóa");
   return u.id;
 }
 
@@ -70,11 +76,11 @@ export async function openSession(userId: number) {
   return { token, expiresAt };
 }
 
-export type SessionUser = Pick<User, "id" | "name" | "email" | "role">;
+export type SessionUser = Pick<User, "id" | "name" | "email" | "role" | "bio">;
 
 export async function userOfSession(token: string): Promise<SessionUser | null> {
   const [u] = await db()
-    .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role, bio: users.bio })
     .from(sessions).innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.tokenHash, sha(token)), gt(sessions.expiresAt, new Date()), eq(users.locked, false)));
   return u ?? null;
@@ -84,3 +90,16 @@ export const closeSession = (token: string) => db().delete(sessions).where(eq(se
 
 export const becomeAuthor = (userId: number) =>
   db().update(users).set({ role: "author" }).where(and(eq(users.id, userId), eq(users.role, "reader")));
+
+export const otherSessions = (userId: number, token: string) =>
+  db().$count(sessions, and(eq(sessions.userId, userId), ne(sessions.tokenHash, sha(token)), gt(sessions.expiresAt, new Date())));
+
+export const closeOtherSessions = (userId: number, token: string) =>
+  db().delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.tokenHash, sha(token))));
+
+/** Đổi xong thì các máy khác phải đăng nhập lại, phòng khi mật khẩu cũ đã lộ. */
+export async function changePassword(user: SessionUser, token: string, current: string, next: string) {
+  await checkPassword(user.email, current, "Mật khẩu hiện tại không đúng");
+  await db().update(users).set({ passwordHash: await hashPassword(next) }).where(eq(users.id, user.id));
+  await closeOtherSessions(user.id, token);
+}
