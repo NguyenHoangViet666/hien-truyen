@@ -75,8 +75,16 @@ Vài quyết định đáng nói:
 - **Truyện công khai được xét ở một chỗ duy nhất** (`isPublic` trong `services/catalog.ts`). Truyện bị ẩn biến mất cùng lúc khỏi trang chủ, kho, tủ, trang đọc và bình luận.
 - **Đăng nhập tự viết, không thêm thư viện.** Mật khẩu băm bằng scrypt. Cookie giữ mã phiên ngẫu nhiên, database chỉ lưu bản băm của mã đó. Sai 8 lần thì chặn email đó 10 phút. Khóa tài khoản là các phiên đang mở mất hiệu lực ngay.
 
-## Khi đưa lên mạng
+## Đưa lên mạng
 
-- Đặt `DATABASE_URL` trỏ tới MySQL thật, chạy `npm run db:migrate`, rồi `npm run build` và `npm start`. Cookie đăng nhập cần HTTPS.
-- `DEMO_LOGIN=1` cho **bất kỳ ai** vào vai quản trị. Chỉ bật trên bản trưng bày với dữ liệu mẫu. Chạy thật thì để trống và đừng chạy `db:seed`, vì mật khẩu mẫu nằm công khai trong README này.
-- Chưa có gửi email, nên chưa có quên mật khẩu và xác nhận email.
+Repo đã cấu hình sẵn cho [Vercel](https://vercel.com) (`vercel.json`), database dùng MySQL hoặc [TiDB Cloud](https://tidbcloud.com). Test nghiệp vụ chạy đạt trên MySQL 8.0, TiDB 7.5 và 8.5.
+
+1. Tạo database ở TiDB Cloud, chọn vùng gần Singapore nhất, rồi chép chuỗi kết nối dạng `mysql://...`.
+2. Import repo này ở Vercel, thêm biến `DATABASE_URL` là chuỗi vừa chép. Bản trưng bày thì thêm `DEMO_LOGIN` bằng `1`.
+3. Bấm Deploy. Lệnh build tự tạo bảng, và tự đổ dữ liệu mẫu nếu là bản trưng bày.
+
+Chạy ở máy chủ khác: `npm run db:migrate`, `npm run build`, `npm start`. Cookie đăng nhập cần HTTPS.
+
+`DEMO_LOGIN=1` cho **bất kỳ ai** vào vai quản trị. Khi bật, email người đăng ký bị ẩn và ba tài khoản mẫu không khóa hay đổi vai được, nhưng khách vẫn sửa và ẩn được truyện. Chạy thật thì đừng bật và đừng chạy `db:seed`, vì mật khẩu mẫu nằm công khai trong README này.
+
+Chưa có gửi email, nên chưa có quên mật khẩu và xác nhận email.

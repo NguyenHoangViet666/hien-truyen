@@ -2,7 +2,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { DEMO, DEMO_PASSWORD, demoOn } from "@/lib/demo";
+import { DEMO, demoOn } from "@/lib/demo";
 import { GENRE_KEYS, SCENE_KEYS } from "@/lib/domain/catalog";
 import { safeNext } from "@/lib/domain/text";
 import { UserError } from "@/lib/errors";
@@ -47,7 +47,10 @@ export async function signIn(_: State, fd: FormData): Promise<State> {
 export async function demoSignIn(fd: FormData) {
   const role = z.enum(Object.keys(DEMO) as [keyof typeof DEMO]).parse(fd.get("vai"));
   if (!demoOn()) redirect("/dang-nhap");
-  await signInAs(await auth.login(DEMO[role].email, DEMO_PASSWORD));
+  // Không qua mật khẩu, để ai đó cố tình nhập sai nhiều lần cũng không làm kẹt nút này.
+  const userId = await auth.userIdByEmail(DEMO[role].email);
+  if (!userId) redirect("/dang-nhap");
+  await signInAs(userId);
   const next = safeNext(fd.get("tiep"));
   redirect(next !== "/" ? next : role === "tac-gia" ? "/viet" : role === "quan-tri" ? "/quan-tri" : "/");
 }

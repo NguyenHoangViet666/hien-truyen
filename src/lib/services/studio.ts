@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
-import { db, type Tx } from "../db";
+import { db, transaction, type Tx } from "../db";
 import { chapters, stories, storyGenres } from "../db/schema";
 import type { Genre, Scene } from "../domain/catalog";
 import { swapTarget, whyNotPublish, whyNotUnpublish } from "../domain/chapters";
@@ -57,7 +57,7 @@ const searchText = (title: string, author: string) => plain(`${title} ${author}`
 
 export async function createStory(user: Author, input: StoryInput) {
   const { genres, ...rest } = input;
-  return db().transaction(async (tx) => {
+  return transaction(async (tx) => {
     const base = slugify(input.title);
     const taken = (await tx.$count(stories, eq(stories.slug, base))) > 0;
     const slug = taken ? `${base}-${randomBytes(3).toString("hex")}` : base;
@@ -70,7 +70,7 @@ export async function createStory(user: Author, input: StoryInput) {
 /** Đổi tên truyện không đổi slug, link đã chia sẻ vẫn dùng được. */
 export async function updateStory(user: Author, storyId: number, input: StoryInput) {
   const { genres, ...rest } = input;
-  await db().transaction(async (tx) => {
+  await transaction(async (tx) => {
     await ownStory(tx, user, storyId);
     await tx.update(stories).set({ ...rest, searchText: searchText(input.title, user.name) }).where(eq(stories.id, storyId));
     await setGenres(tx, storyId, genres);
@@ -78,7 +78,7 @@ export async function updateStory(user: Author, storyId: number, input: StoryInp
 }
 
 export async function deleteStory(user: Author, storyId: number) {
-  await db().transaction(async (tx) => {
+  await transaction(async (tx) => {
     const s = await ownStory(tx, user, storyId);
     if (s.chapterCount > 0) throw new UserError("Truyện đã có chương đăng. Gỡ hết chương rồi mới xóa được");
     await tx.delete(stories).where(eq(stories.id, storyId));
@@ -86,7 +86,7 @@ export async function deleteStory(user: Author, storyId: number) {
 }
 
 export async function createChapter(user: Author, storyId: number, title: string) {
-  return db().transaction(async (tx) => {
+  return transaction(async (tx) => {
     await ownStory(tx, user, storyId);
     const position = (await slots(tx, storyId)).length + 1;
     const [r] = await tx.insert(chapters).values({ storyId, position, title, body: "" });
@@ -108,7 +108,7 @@ export async function saveChapter(user: Author, chapterId: number, input: { titl
 async function chapterStep<T>(user: Author, chapterId: number, step: (tx: Tx, storyId: number, all: Awaited<ReturnType<typeof slots>>) => Promise<T>) {
   const c = await myChapter(user, chapterId);
   if (!c) throw new UserError("Không tìm thấy chương này trong bàn viết của bạn");
-  return db().transaction(async (tx) => {
+  return transaction(async (tx) => {
     await ownStory(tx, user, c.storyId);
     return step(tx, c.storyId, await slots(tx, c.storyId));
   });

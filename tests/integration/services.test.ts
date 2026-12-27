@@ -2,6 +2,7 @@ import { migrate } from "drizzle-orm/mysql2/migrator";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "mysql://hien:hien@localhost:3306/hien_truyen_test";
+const { DEMO } = await import("@/lib/demo");
 const { db } = await import("@/lib/db");
 const s = await import("@/lib/db/schema");
 const auth = await import("@/lib/services/auth");
@@ -145,6 +146,12 @@ describe("bình luận và quản trị", () => {
     expect(await catalog.commentsOf({ chapterId: ch[0]! })).toHaveLength(4); expect(await admin.openReports()).toEqual([]);
   });
   it("quản trị không tự hạ quyền mình", () => expect(admin.updateUser(an.id, an.id, { role: "reader" })).rejects.toThrow("chính mình"));
+  it("bản trưng bày không cho khóa tài khoản mẫu", async () => {
+    const id = await auth.register({ name: "Mẫu", email: DEMO["doc-gia"].email, password: "matkhau123" });
+    process.env.DEMO_LOGIN = "1";
+    try { await expect(admin.updateUser(an.id, id, { locked: true })).rejects.toThrow("Tài khoản mẫu"); } finally { delete process.env.DEMO_LOGIN; }
+    await admin.updateUser(an.id, id, { locked: true });
+  });
   it("chỉ một truyện ở đầu trang", async () => {
     const a = await story(1), b = await story(1);
     await admin.feature(a.id); await admin.feature(b.id);

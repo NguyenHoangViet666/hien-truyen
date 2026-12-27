@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ReportTools, StoryTools, UserTools } from "@/components/admin";
+import { demoOn, isDemoEmail } from "@/lib/demo";
 import { allStories, allUsers, openReports } from "@/lib/services/admin";
 import { requireAdmin } from "@/lib/session";
 
@@ -17,7 +18,9 @@ async function Reports() {
   return <ul className="tb">{rows.map((c) => <li key={c.id}><div className="g"><strong>{c.name}</strong><p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{c.body}</p><small>{c.count} người báo cáo, <Link href={`/truyen/${c.slug}/${c.position}`}>{c.story}, chương {c.position}</Link></small></div><ReportTools id={c.id} /></li>)}</ul>;
 }
 async function Users({ me }: { me: number }) {
-  return <ul className="tb">{(await allUsers()).map((x) => <li key={x.id}><div className="g"><strong>{x.name}</strong><small style={{ overflowWrap: "anywhere" }}>{x.email}</small></div><span className="bdg">{ROLE[x.role]}</span>{x.locked && <span className="bdg no">Đang khóa</span>}{x.id === me ? <small>Tài khoản của bạn</small> : <UserTools id={x.id} role={x.role} locked={x.locked} />}</li>)}</ul>;
+  // Bản trưng bày cho ai cũng vào vai quản trị, nên không được lộ email người đăng ký.
+  const hide = demoOn();
+  return <ul className="tb">{(await allUsers()).map((x) => <li key={x.id}><div className="g"><strong>{x.name}</strong><small style={{ overflowWrap: "anywhere" }}>{hide && !isDemoEmail(x.email) ? "Email được ẩn ở bản trưng bày" : x.email}</small></div><span className="bdg">{ROLE[x.role]}</span>{x.locked && <span className="bdg no">Đang khóa</span>}{x.id === me ? <small>Tài khoản của bạn</small> : hide && isDemoEmail(x.email) ? <small>Tài khoản mẫu</small> : <UserTools id={x.id} role={x.role} locked={x.locked} />}</li>)}</ul>;
 }
 
 export default async function AdminPage({ searchParams }: PageProps<"/quan-tri">) {

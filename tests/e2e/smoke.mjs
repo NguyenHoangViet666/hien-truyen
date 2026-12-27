@@ -89,7 +89,7 @@ await test("bình luận, báo cáo, quản trị ẩn", async () => {
 await test("quản trị ẩn truyện thì cả trang truyện lẫn trang đọc đều 404", async () => {
   await boss.goto("/quan-tri"); const row = boss.locator(".tb li", { hasText: title }); await row.getByRole("button", { name: "Ẩn truyện" }).click(); await row.getByRole("button", { name: "Ẩn thật" }).click(); await row.getByText("Đang ẩn").waitFor();
   const path = new URL(guest.url()).pathname; for (const p of [path, path.replace(/\/1$/, "")]) assert.equal((await guest.goto(p)).status(), 404);
-  await boss.goto("/quan-tri?muc=nguoi-dung"); await see(boss, "Tài khoản của bạn"); await shot(boss, "quan-tri-nguoi-dung");
+  await boss.goto("/quan-tri?muc=nguoi-dung"); await see(boss, "Tài khoản của bạn"); await see(boss, "Tài khoản mẫu"); assert.equal(await boss.getByText(/@vd\.vn/).count(), 0); await shot(boss, "quan-tri-nguoi-dung");
 });
 await test("không trang nào tràn ngang ở 360px", async () => {
   await author.goto("/viet"); const edit = await author.getByRole("link", { name: "Chuyến tàu cuối đến ga Mùa Hạ" }).getAttribute("href");

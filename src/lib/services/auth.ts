@@ -21,6 +21,11 @@ async function matches(password: string, stored: string) {
   return timingSafeEqual(await derive(password, Buffer.from(salt, "hex")), Buffer.from(key, "hex"));
 }
 
+export async function userIdByEmail(email: string) {
+  const [u] = await db().select({ id: users.id }).from(users).where(eq(users.email, email));
+  return u?.id ?? null;
+}
+
 /** So với bản băm giả khi email không tồn tại, để thời gian trả lời không lộ email nào có tài khoản. */
 const DUMMY = `${"00".repeat(16)}:${"00".repeat(32)}`;
 const sha = (token: string) => createHash("sha256").update(token).digest("hex");

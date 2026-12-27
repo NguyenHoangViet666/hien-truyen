@@ -1,6 +1,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { db } from "../db";
+import { db, transaction } from "../db";
 import { chapters, comments, reports, sessions, stories, users, type Role } from "../db/schema";
+import { demoOn, isDemoEmail } from "../demo";
 import { UserError } from "../errors";
 
 export const allStories = () =>
@@ -21,7 +22,7 @@ export const setHidden = (storyId: number, hidden: boolean) =>
   db().update(stories).set(hidden ? { hidden, featured: false } : { hidden }).where(eq(stories.id, storyId));
 
 export const feature = (storyId: number) =>
-  db().transaction(async (tx) => {
+  transaction(async (tx) => {
     const [s] = await tx.select().from(stories).where(eq(stories.id, storyId));
     if (!s || s.hidden || !s.lastPublishedAt) throw new UserError("Chỉ đưa lên đầu trang được truyện đang hiện công khai");
     await tx.update(stories).set({ featured: false }).where(eq(stories.featured, true));
@@ -29,7 +30,7 @@ export const feature = (storyId: number) =>
   });
 
 export const resolveReports = (commentId: number, hide: boolean) =>
-  db().transaction(async (tx) => {
+  transaction(async (tx) => {
     if (hide) await tx.update(comments).set({ hidden: true }).where(eq(comments.id, commentId));
     await tx.update(reports).set({ resolved: true }).where(eq(reports.commentId, commentId));
   });
@@ -37,7 +38,9 @@ export const resolveReports = (commentId: number, hide: boolean) =>
 /** Quản trị không tự đổi quyền hay tự khóa mình, nên hệ thống luôn còn ít nhất một quản trị. */
 export async function updateUser(adminId: number, userId: number, change: { role?: Role; locked?: boolean }) {
   if (adminId === userId) throw new UserError("Không tự đổi quyền hoặc khóa chính mình được");
-  await db().transaction(async (tx) => {
+  const [u] = await db().select({ email: users.email }).from(users).where(eq(users.id, userId));
+  if (u && demoOn() && isDemoEmail(u.email)) throw new UserError("Tài khoản mẫu được giữ nguyên để người sau còn vào thử");
+  await transaction(async (tx) => {
     await tx.update(users).set(change).where(eq(users.id, userId));
     if (change.locked) await tx.delete(sessions).where(eq(sessions.userId, userId));
   });

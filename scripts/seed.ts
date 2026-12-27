@@ -14,6 +14,10 @@ import { createChapter, createStory, publishChapter, saveChapter } from "../src/
 import data from "./seed-data.json";
 
 if (existsSync(".env")) process.loadEnvFile();
+if (process.argv.includes("--if-demo") && process.env.DEMO_LOGIN !== "1") {
+  console.log("Không phải bản trưng bày, không tạo dữ liệu mẫu.");
+  process.exit(0);
+}
 const name = new URL(process.env.DATABASE_URL ?? "mysql://x/").pathname.slice(1);
 
 if (process.argv.includes("--reset")) {

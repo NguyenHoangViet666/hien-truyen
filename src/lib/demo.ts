@@ -5,4 +5,5 @@ export const DEMO = {
   "quan-tri": { email: "quantri@hientruyen.test", label: "Vào vai quản trị" },
 } as const;
 export const DEMO_PASSWORD = "hientruyen123";
+export const isDemoEmail = (email: string) => Object.values(DEMO).some((d) => d.email === email);
 export const demoOn = () => process.env.DEMO_LOGIN === "1";
