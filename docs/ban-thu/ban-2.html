@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hiên Truyện bản 2</title>
+<meta name="claude:search" content="Bản thử thứ hai của Hiên Truyện, web đọc light novel và web novel tiếng Việt, theo hướng gọn và chuyên nghiệp. Chọn một bìa là đọc được ngay đoạn mở đầu trên trang chủ. Có bảng đọc nhiều, kho truyện lọc và sắp xếp được, trang truyện, trang đọc có mục lục và chỉnh chữ. Dữ liệu là mẫu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Anton&family=Cormorant+Garamond:wght@600&family=Dela+Gothic+One&family=Lora:wght@600&family=Phudu:wght@700&family=Saira+Condensed:wght@500&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#141114);--ink:light-dark(#1e171b,#efe7ea);--soft:light-dark(#685c63,#aa9ea4);--line:light-dark(#e7e0e3,#322a2f);--pan:light-dark(#f6f3f4,#1e1a1d);
+--ac:light-dark(#9b1c3a,#ff94a8);--on:light-dark(#fff,#33060f);
+--ui:"Hanken Grotesk",system-ui,sans-serif;--read:Literata,Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui);overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2,h3{font-weight:700;letter-spacing:-.018em;line-height:1.15;text-wrap:balance}h2{font-size:24px}h1:focus{outline:0}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:4px}
+svg{display:block}.in{max-width:1200px;margin-inline:auto;padding-inline:max(4vw,16px)}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;background:var(--ac);color:var(--on);white-space:nowrap}
+.b:hover{filter:brightness(1.1)}.b.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px light-dark(#c9bec3,#51464c)}.b.o:hover{background:var(--pan);filter:none}
+.s{color:var(--soft);font-size:14.5px}.num{font-variant-numeric:tabular-nums}
+.cv{width:100%;height:auto;border-radius:4px;box-shadow:0 1px 2px #0003,0 6px 16px -6px #0005}
+
+html{scroll-padding-top:66px}#nav{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:4}
+#nav .in{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;min-height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em;min-height:44px}
+.logo svg{color:var(--ac)}
+#nav a.l,#nav button{font-weight:500;min-height:44px;display:flex;align-items:center}#nav a.l:hover,#nav button:hover{color:var(--ac)}
+#sf{flex:1;max-width:380px;margin-left:auto;position:relative}
+#sf svg{position:absolute;left:13px;top:13px;color:var(--soft);pointer-events:none}
+#q{width:100%;height:44px;border:1px solid transparent;border-radius:8px;background:var(--pan);padding:0 14px 0 40px}#q::placeholder{color:var(--soft)}#q:focus{border-color:var(--ac);outline:0}
+
+@media(max-width:860px){html{scroll-padding-top:112px}#sf{order:9;flex:1 0 100%;max-width:none;margin:0 0 12px}#nav .logo{margin-right:auto}}
+/* đọc thử ngay trên trang chủ */
+.open{background:var(--t);color:#fff;transition:background .35s}
+.open .in{padding-block:clamp(24px,3.4vw,44px)}
+.op{display:grid;grid-template-columns:minmax(0,248px) minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.op .cv{box-shadow:0 18px 40px -12px #000a}
+.op .m{display:flex;flex-direction:column}.op h1{font-size:clamp(27px,3.1vw,40px);line-height:1.1}
+.op .m p{color:#ffffffd6}.op .by{margin:10px 0 16px;font-weight:500}.op .row{margin-top:auto;padding-top:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.open .b{background:#fff;color:#1e171b}.open .b.o{background:none;color:#fff;box-shadow:inset 0 0 0 1px #ffffff80}.open .b.o:hover{background:#ffffff1a}.open :focus-visible{outline-color:#fff}
+.pg{background:light-dark(#fff,#1b171a);color:var(--ink);border-radius:6px;padding:26px 30px 0;height:372px;overflow:hidden;position:relative;display:block}
+.pg h2{font:500 21px/1.3 var(--read);letter-spacing:0;margin-bottom:14px}.pg p{font:400 17px/1.7 var(--read);margin-bottom:.75em}
+.pg::after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,light-dark(#fff,#1b171a) 62%)}
+.pg span{position:absolute;left:30px;bottom:18px;z-index:1;font-weight:600;color:var(--ac)}.pg:hover span{text-decoration:underline;text-underline-offset:4px}
+.pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(22px,3vw,36px)}
+.pick button{border-radius:5px;opacity:.62;transition:opacity .15s,transform .2s}.pick button:hover{opacity:1}.pick [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--t),0 0 0 5px #fff}
+.pick .cv{box-shadow:none}
+@media(max-width:980px){.op{grid-template-columns:minmax(0,190px) minmax(0,1fr)}.pg{grid-column:1/-1;height:300px}}
+@media(max-width:600px){.op{grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:18px}.op .syn{display:none}.op .m .row{padding-top:12px}.op .m .b.o{display:none}.pg{padding:20px 20px 0;height:310px}.pg span{left:20px}.pick{display:flex;overflow-x:auto;margin-inline:-16px;padding:6px 16px}.pick button{flex:0 0 66px}}
+
+.two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);padding-block:clamp(34px,4.5vw,60px)}
+.up li a{display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr) 64px;gap:16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.up time{text-align:right}.up b,.rk b{font-weight:600;display:block;line-height:1.3}a:hover>b,a:hover>span>b,.card:hover b{color:var(--ac)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;min-height:44px}
+.rk li a{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.rk i{font:700 22px/1 var(--ui);color:var(--soft)}.rk li:nth-child(-n+3) i{color:var(--ac)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.up li a{grid-template-columns:44px minmax(0,1fr) auto;gap:2px 14px}.up .cv{grid-area:1/1/3/2}.up b{grid-area:1/2/2/4;align-self:end}.up .c{grid-area:2/2;align-self:start}.up time{grid-area:2/3;align-self:start}}
+
+.cat{background:var(--pan);padding-block:clamp(34px,4.5vw,60px)}
+.flt{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin:6px 0 24px}
+.gs{display:flex;flex-wrap:wrap;gap:2px 20px}.gs button{min-height:44px;font-weight:500;color:var(--soft);border-bottom:2px solid transparent}.gs button:hover{color:var(--ink)}.gs [aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--ac)}
+.sel{display:flex;gap:10px}select{height:44px;border:1px solid light-dark(#d6ccd1,#443a40);border-radius:8px;background:var(--bg);padding:0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:36px 30px}
+.card b{display:block;font-weight:600;line-height:1.3;margin:14px 0 3px}
+.card .cv{transition:transform .2s}.card:hover .cv{transform:translateY(-4px)}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}.sel{width:100%}select{flex:1}#nav .in{gap:0 18px}#nav .logo{margin-right:auto}#nav .hm{display:none!important}}
+
+.st{display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr);gap:clamp(22px,4vw,56px);padding-block:clamp(26px,3.6vw,48px)}
+.st h1{font-size:clamp(28px,4vw,46px);line-height:1.08}.st .by{font-size:17px;font-weight:500;margin:10px 0 0}
+.fx{display:flex;flex-wrap:wrap;gap:12px 36px;margin:24px 0;padding-block:16px;border-block:1px solid var(--line)}.fx div{display:flex;flex-direction:column-reverse}.fx dd{font-weight:700;font-size:20px;letter-spacing:-.01em}.fx dt{font-size:14px;color:var(--soft)}
+.st .syn{font:400 18px/1.65 var(--read);max-width:36em;margin-bottom:26px}
+.ch a,.ch div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.ch b{font-weight:600}.ch div b{font-weight:400;color:var(--soft)}.ch i{font-style:normal;color:var(--soft)}.ch .rd1 b{font-weight:400}
+.cm{padding:16px 0;border-bottom:1px solid var(--line);margin:0}.cm cite{font-style:normal;font-weight:600;display:block;margin-bottom:3px}
+.sim{display:grid;gap:14px;margin-top:8px}.sim a{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:600px){.st{grid-template-columns:minmax(0,118px) minmax(0,1fr)}.st .w{grid-column:1/-1}.fx{margin-top:0;gap:12px 26px}.st .w .row .b{flex:1}}
+footer{border-top:1px solid var(--line);padding-block:26px 34px}footer .in{display:flex;flex-wrap:wrap;gap:6px 40px;align-items:center;justify-content:space-between}
+.none{padding:26px 0 40px;font-size:17px}
+
+.rd{--rb:var(--bg);--ri:light-dark(#241c20,#ddd3d7);--fs:19px;--lh:1.8;--ff:var(--read);background:var(--rb);color:var(--ri);min-height:100vh}
+.rd[data-n=trang]{--rb:#fff;--ri:#241c20}.rd[data-n=nga]{--rb:#f3e8d3;--ri:#33281c}.rd[data-n=xam]{--rb:#2b292c;--ri:#d9d4d7}.rd[data-n=den]{--rb:#0e0c0e;--ri:#c4bbbf}
+.bar{position:sticky;top:0;z-index:5;background:var(--rb);border-bottom:1px solid color-mix(in srgb,var(--ri) 16%,transparent)}
+.bar .in{display:flex;align-items:center;gap:6px;min-height:58px;max-width:none}
+.bar .in>a{margin-right:auto;display:flex;flex-direction:column;justify-content:center;min-height:44px;line-height:1.25;overflow:hidden}.bar .in>a *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .in>a b{font-weight:600}.bar .in>a span{font-size:14px;opacity:.75}
+.bar .in>button{min-height:44px;padding:0 13px;border-radius:8px;font-weight:600;flex:none}.bar .in>button:hover,.bar [aria-expanded=true]{background:color-mix(in srgb,var(--ri) 10%,transparent)}
+.pr{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:0 0}
+.pop{position:absolute;right:max(4vw,16px);top:62px;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 18px 44px -10px #0007}
+.pop[hidden]{display:none}#set fieldset{border:0;padding:0;margin:0 0 16px;display:flex;gap:6px}#set fieldset:last-child{margin:0}#set legend{padding:0 0 6px;font-size:14.5px;color:var(--soft)}
+#set button{flex:1;min-height:44px;padding:0;border-radius:8px;background:var(--pan);font-weight:600}#set [aria-pressed=true]{box-shadow:0 0 0 2px var(--ac)}#set output{flex:1;align-self:center;text-align:center;font-weight:600}
+#toc li a,#toc li div{padding:11px 0}#toc [aria-current] b{color:var(--ac)}#toc h2{font-size:18px;margin-bottom:4px}
+article{max-width:calc(var(--fs)*33 + 40px);margin-inline:auto;padding:clamp(34px,6vw,76px) 20px 20px}
+article h1{font:500 clamp(28px,4.4vw,40px)/1.2 var(--read);letter-spacing:-.01em;margin-bottom:8px}article>.s{color:inherit;opacity:.75;margin-bottom:34px}
+article .t p{font:400 var(--fs)/var(--lh) var(--ff);margin-bottom:.9em;text-wrap:pretty}
+.fin{max-width:calc(var(--fs)*33 + 40px);margin-inline:auto;padding:22px 20px 80px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.fin a{min-height:64px;border-radius:10px;padding:10px 20px;display:flex;flex-direction:column;justify-content:center;border:1px solid color-mix(in srgb,var(--ri) 25%,transparent);font-weight:600}.fin a:hover{border-color:currentColor}.fin small{font-weight:400;opacity:.8;font-size:14px}.fin a:last-child{background:var(--ri);color:var(--rb);text-align:right}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:500;z-index:9;width:max-content;max-width:calc(100vw - 32px)}#toast:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.42"/></filter>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d1a3f"/><stop offset=".42" stop-color="#b8374a"/><stop offset=".68" stop-color="#f3a257"/></linearGradient>
+<radialGradient id="g2" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#eda63a"/><stop offset=".7" stop-color="#b4581b"/><stop offset="1" stop-color="#6d2c0f"/></radialGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d3d"/><stop offset="1" stop-color="#46508c"/></linearGradient>
+<linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7f86"/><stop offset="1" stop-color="#0d3b42"/></linearGradient>
+<linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1533"/><stop offset="1" stop-color="#1f4470"/></linearGradient>
+<radialGradient id="g8" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ffa14a"/><stop offset=".55" stop-color="#e8641f"/><stop offset="1" stop-color="#9c330d"/></radialGradient>
+<linearGradient id="gs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".025" stop-color="#fff" stop-opacity=".2"/><stop offset=".06" stop-color="#000" stop-opacity=".12"/><stop offset=".1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<clipPath id="cr"><circle cx="150" cy="262" r="112"/></clipPath>
+</defs></svg>
+<header id="nav"><div class="in">
+<a class="logo" href="#trang-chu"><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 1L1 9v3l12-7 12 7V9z" fill="currentColor"/><path d="M4 13q5-1 8 2v8q-3-3-8-2zM22 13q-5-1-8 2v8q3-3 8-2z" fill="currentColor"/></svg>Hiên Truyện</a>
+<button class="hm" data-go="moi">Mới cập nhật</button><button class="hm" data-go="kho">Kho truyện</button>
+<form id="sf" role="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zm4.5 10.5L16.5 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Tìm truyện, tác giả" aria-label="Tìm truyện, tác giả" autocomplete="off"></form>
+<button data-go="tu">Tủ truyện&nbsp;<span id="cnt" class="num"></span></button><button class="hm" data-go="viet">Viết truyện</button>
+</div></header>
+<main id="app"></main>
+<footer id="foot"><div class="in"><a class="logo" href="#trang-chu">Hiên Truyện</a><p class="s">Bản thử giao diện. Truyện, tác giả, bình luận và số liệu đều là dữ liệu mẫu.</p></div></footer>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), app=$('#app');
+const N=[
+{id:'ga',t:'Chuyến tàu cuối đến ga Mùa Hạ',l:['Chuyến tàu','cuối đến ga','Mùa Hạ'],c:'#3a1730',bg:'#a83a3a',a:'Vũ Khánh Linh',g:['Kỳ ảo','Phiêu lưu'],st:'Đang ra, mỗi thứ sáu',u:'21:00 hôm nay',
+ s:'Duy tìm thấy một tấm vé kẹp trong cuốn sách trả muộn của chị gái. Ga đến ghi là Mùa Hạ, tuyến đường đã tháo ray từ lâu. Gần mười một giờ đêm, vẫn có tàu vào sân.',
+ ch:['Tấm vé không ghi giờ','Toa hai có người giữ chỗ','Ga Que Kem','Người soát vé không được ngủ','Bảy phút ở ga Nước Lên','Con diệc kể chuyện vali','Thư viện dưới gầm cầu','Vé khứ hồi'],
+ cm:[['Con diệc giữ chỗ mà nói như bác trông xe trường mình, đọc đến đó cười sặc.','Nhím Còi'],['Trả tiền bằng một buổi chiều không dùng tới. Ý này hay mà buồn ghê.','thu.muon']]},
+{id:'pho',t:'Quán phở của tôi mở cửa sang dị giới',l:['Quán phở của tôi','mở cửa sang','dị giới'],c:'#fff',fs:29,bg:'#17604f',a:'Tô Hành Lá',g:['Hài','Dị giới'],st:'Đang ra, thứ ba và thứ bảy',u:'18:30 hôm nay',
+ s:'Cửa trước nhìn ra ngõ, cửa sau nhìn ra một vương quốc đang đánh nhau. Hai phe chỉ đồng ý đình chiến từ sáu giờ đến chín giờ sáng, tức là giờ quán bán.',
+ ch:['Có chỗ buộc rồng không','Hiệp sĩ không ăn được hành','Đình chiến đến chín giờ','Thanh tra vệ sinh hoàng gia','Hết bánh'],
+ op:['Ông khách bàn số bốn gọi tái nạm nhiều hành rồi hỏi quán có chỗ buộc rồng không.','Tôi bảo buộc ngoài cột điện. Nói xong mới thấy câu hỏi hơi lạ, nhưng lúc ấy là sáu giờ mười, nồi nước đang sôi, bàn hai gọi thêm quẩy, và tôi có nguyên tắc là không tranh luận với khách trước bảy giờ.','Con rồng ăn hết hai ký xương ống. Ông khách trả tiền bằng một đồng vàng to như cái nắp vung, xin lại tiền thừa.'],
+ cm:[['Không tranh luận với khách trước bảy giờ là chân lý ngành F&B.','Bếp trưởng hụt'],['Đói. Truyện này không nên đọc lúc nửa đêm.','kem dừa']]},
+{id:'cao',t:'Cáo trắng dưới hiên nhà số 7',l:['Cáo trắng','dưới hiên','nhà số 7'],c:'#fff',bg:'#3c3277',a:'Mạc Hiên',g:['Đời thường','Kỳ ảo'],st:'Đã hoàn thành',u:'Hôm qua',
+ s:'Con cáo xin trú mưa một đêm. Mưa kéo dài hai tháng, và nó bắt đầu có ý kiến về cách Vy phơi quần áo.',
+ ch:['Xin trú một đêm','Ô đỏ của bà ngoại','Tiền nhà tính bằng cá','Hôm trời tạnh'],
+ op:['“Một đêm thôi,” con cáo nói.','Vy nhìn nó, nhìn vũng nước nó mang theo vào hiên, rồi nhìn cái thảm chùi chân mới mua. Con cáo nhìn theo, rút một chân ra khỏi thảm, đặt xuống nền gạch. Ba chân còn lại vẫn ở nguyên chỗ cũ.','“Có biết lau nhà không?”','“Biết sai người khác lau.”'],
+ cm:[['Đọc xong muốn có một con cáo, nhưng chắc nó không muốn có mình.','Mưa Ngâu'],['Bốn chương mà đủ một mùa mưa.','an an']]},
+{id:'ma',t:'Thư ký của Ma Vương xin nghỉ phép',l:['Thư ký của','Ma Vương','xin nghỉ phép'],c:'#3a1730',bg:'#98304f',a:'Lười Có Bằng',g:['Hài','Công sở'],st:'Đang ra, thứ hai',u:'12:15 hôm nay',
+ s:'Ba trăm năm chưa nghỉ ngày nào. Đơn xin phép đã nộp, Ma Vương đã khóc, và anh hùng loài người thì vừa hẹn đánh trận cuối đúng tuần đó.',
+ ch:['Đơn xin nghỉ, bản thứ bốn mươi','Bàn giao công việc','Ai giữ chìa khóa hầm ngục','Trả lời thư ngoài giờ','Trận cuối dời sang tháng sau'],
+ op:['Lý do xin nghỉ: mệt.','Ma Vương đọc đi đọc lại tờ đơn. Ngài lật mặt sau xem còn chữ nào không.','“Ngươi viết ngắn quá.”','“Bản ba mươi chín dài sáu trang. Ngài bảo dài quá không đọc.”'],
+ cm:[['Truyện này là phim tài liệu về phòng mình.','Kế toán tầng 3'],['Ma Vương khóc xong vẫn không ký đơn, quá thực tế.','bánh tráng']]},
+{id:'rua',t:'Hiệu sách nằm trên lưng rùa',l:['Hiệu sách nằm','trên lưng rùa'],c:'#12373b',bg:'#1c6f78',a:'Đoàn Mây',g:['Phiêu lưu','Đời thường'],st:'Đang ra, chủ nhật',u:'09:00 hôm nay',
+ s:'Hiệu sách mở cửa ở nơi con rùa dừng lại. Có hôm là chợ nổi, có hôm là đỉnh núi, có hôm khách phải bơi vào.',
+ ch:['Hôm nay rùa đỗ ở đâu','Khách mua sách bằng muối','Kệ sách bị say sóng','Rùa không chịu đi'],
+ op:['Muốn biết hôm nay đỗ ở đâu thì phải mở cửa sổ phía đầu rùa.','Lam mở ra, một con cá chuồn bay vào, đập trúng kệ sách du lịch. Vậy là biển. Cô nhặt con cá, ném trả ra ngoài, rồi lật tấm bảng trước cửa sang mặt có chữ: xin khách vắt khô người trước khi sờ vào sách.'],
+ cm:[['Muốn làm nhân viên ở đây, bơi được 50m.','Sóc Bay'],['Chương rùa không chịu đi đọc mà thương.','lá lốt']]},
+{id:'noi',t:'Phù thủy tập sự và chiếc nồi biết cãi',l:['Phù thủy tập sự','và chiếc nồi','biết cãi'],c:'#fff',fs:30,bg:'#5f3585',a:'Quỳnh Dạ',g:['Hài','Kỳ ảo'],st:'Đang ra, thứ năm',u:'Hôm qua',
+ s:'Thừa kế của sư phụ gồm một căn nhà dột, một cuốn sổ nợ và một cái nồi đã dạy hỏng bốn đời học trò. Cái nồi khẳng định lỗi ở học trò.',
+ ch:['Thừa kế một cái nồi','Thuốc cảm và hậu quả','Nồi đòi nghỉ trưa','Kỳ thi cấp bốn'],
+ op:['“Sai,” cái nồi nói.','Miên còn chưa bỏ gì vào.','“Cách cô cầm muôi là sai rồi. Sư phụ cô cũng cầm thế, và bà ấy làm nổ cái bếp năm bốn mươi hai tuổi.”'],
+ cm:[['Cái nồi là mẹ tôi.','Ớt Hiểm'],['Hóng kỳ thi cấp bốn.','mèo cam số 2']]},
+{id:'sao',t:'Ngọn hải đăng đếm sao',l:['Ngọn hải đăng','đếm sao'],c:'#ffe9a8',bg:'#28497d',a:'Trịnh Hải Âu',g:['Đời thường','Bí ẩn'],st:'Đã hoàn thành',u:'Hôm kia',
+ s:'Công việc của người gác đèn là đếm sao mỗi đêm rồi báo về đất liền. Hai mươi năm con số không đổi. Đêm nay thừa một.',
+ ch:['Thừa một','Gọi về đất liền','Ngôi sao biết nháy','Đếm lại từ đầu'],
+ op:['Ông Bảy đếm lại lần thứ ba, vẫn thừa một.','Ông gác bút, pha ấm trà, uống hết nửa ấm rồi mới nhấc điện thoại. Đầu dây bên kia đổ chuông rất lâu. Người trực ca ở đất liền còn trẻ, nghe giọng thì chắc chưa thay ai trực đêm bao giờ.','“Dạ, thừa thì mình bỏ bớt đi được không bác?”'],
+ cm:[['Câu bỏ bớt đi được không bác đúng kiểu thực tập sinh.','Gió Bấc'],['Đọc hết trong một tối, tắt đèn ra ban công đếm thử.','hạt dẻ']]},
+{id:'hong',t:'Người máy gác vườn hồng',l:['Người máy','gác vườn hồng'],c:'#1d4a30',bg:'#2e6b45',a:'Lê Thu Vàng',g:['Viễn tưởng','Đời thường'],st:'Đang ra, thứ tư',u:'Hôm kia',
+ s:'Lệnh cuối cùng nó nhận được là: đừng để chim ăn hết. Không ai nói rõ thế nào là hết, nên năm nào nó cũng chừa lại cho chim đúng một nửa.',
+ ch:['Định nghĩa của hết','Con chim đỏ thương lượng','Mùa hồng thứ mười chín','Có người gõ cổng'],
+ op:['Vườn có hai trăm mười bốn quả chín. Con chim đỏ đòi một trăm bốn mươi.','“Một trăm linh bảy,” người máy nói.','“Năm ngoái cũng một trăm linh bảy.”','“Năm ngoái vườn cũng có hai trăm mười bốn quả.”','Con chim nghĩ một lúc, rồi đậu lên đầu nó, vì đứng dưới đất cãi nhau thì mỏi cổ.'],
+ cm:[['Con chim này đi làm sale được.','Trà Đá'],['Mùa thứ mười chín mà chủ chưa về, tôi hơi lo.','ruộng bậc thang']]}];
+const full=[
+`Ga Lộc Vĩ đóng ô bán vé lúc chín giờ, nhưng bác Thìn vẫn ngồi lại đến mười rưỡi vì ở nhà không có ai để cãi nhau chuyện bóng đá. Nhờ vậy mà tối nay có người trả lời khi Duy gõ lên ô kính.
+“Bác xem giúp cháu cái này với.”
+Bác Thìn đeo kính, lật tấm vé hai lần rồi giơ lên bóng đèn. Vé giấy bìa màu cam, mép bấm lỗ kiểu cũ. Ga đi Lộc Vĩ. Ga đến Mùa Hạ. Ô giờ tàu để trống.
+“Ở đâu ra đấy?”
+“Kẹp trong sách của chị cháu. Cuốn chị ấy mượn thư viện, hôm nay cháu mang đi trả.”
+“Nộp phạt chưa?”
+“Dạ?”
+“Sách quá hạn thì phải nộp phạt.” Bác đẩy tấm vé qua khe kính. “Còn tuyến này người ta tháo ray từ hồi bác còn tóc. Cháu ra cuối sân số ba mà xem, cỏ cao đến bụng.”
+Duy đã ra xem rồi. Cỏ cao đến ngực. Cậu đứng đó mười phút, bị muỗi đốt bảy nốt, và để ý thấy đám cỏ mọc kín hai bên nhưng chừa ra một lối rộng bằng đường tàu. Cỏ sát mép lối đi đều ngả về một phía.
+Cậu không kể với bác Thìn.
+Mười giờ rưỡi, bác tắt đèn phòng vé, dặn cậu về kẻo mẹ mong rồi dắt xe ra cổng. Duy đi ngược lại. Cậu ngồi xuống cái ghế sắt cuối sân số ba, đặt cuốn sách quá hạn lên đùi. Bìa sau vẫn dán phiếu mượn, nét chữ của chị Hạnh nghiêng về bên trái như người đi ngược gió. Ngày mượn: mồng hai tháng sáu. Ngày trả chưa điền.
+Mồng hai tháng sáu năm ngoái, chị bảo đi mua kem. Mẹ còn dặn mua thêm cho mẹ một que đậu xanh.
+Tiếng còi đến trước. Sau đó đám cỏ rạp xuống, và một đoàn tàu đỏ tróc sơn chạy vào sân, cửa sổ sáng đèn vàng, thắng lại sao cho cửa toa hai nằm ngay trước mũi giày cậu.
+Cửa mở. Một cô bé chừng mười hai tuổi, mũ trưởng tàu sụp xuống tận lông mày, chìa tay ra.
+“Vé.”
+Duy đưa vé. Cô bé soi nó kỹ hơn bác Thìn nhiều.
+“Vé này của Trần Mỹ Hạnh.”
+“Chị tôi đấy. Chị ấy có đi tàu này không?”
+“Anh đang hỏi thông tin của hành khách khác. Nội quy cấm.” Cô bé bấm một lỗ lên tấm vé.
+“Thế sao em vẫn bấm?”
+“Vì vé hợp lệ.” Cô đẩy mũ lên để nhìn cậu cho rõ. “Với lại chị ấy dặn rồi. Người đi sau sẽ cầm theo một cuốn sách trả muộn. Lên nhanh đi, tàu trễ bốn phút rồi.”`,
+`Toa hai có mười hai ghế và một con diệc.
+Con diệc ngồi cạnh cửa sổ, vali da để dưới chân, tờ báo che gần hết mặt. Thấy Duy nhìn, nó hạ báo xuống.
+“Ghế này có người rồi.”
+“Cháu có định ngồi đấy đâu.”
+“Ai cũng bảo thế.” Nó giơ báo lên lại.
+Duy chọn ghế bên kia lối đi. Tàu lăn bánh, dãy nhà tập thể của Lộc Vĩ lùi dần, rồi đến tiệm sửa xe, rồi đến cầu chui. Qua cầu chui đáng lẽ là bến xe buýt. Tối nay qua cầu chui là biển. Nước ngập sát đường ray, phẳng lì, đỏ cam, vì ở đằng xa mặt trời còn chưa lặn hẳn. Đồng hồ của cậu chỉ mười một giờ đêm.
+“Đồng hồ ấy cất đi được rồi.” Cô bé trưởng tàu đẩy xe đồ ăn vào toa. “Nước mía, trứng luộc, bánh mì pa tê. Trứng luộc hết rồi.”
+“Hết rồi còn mời làm gì?”
+“Nội quy bắt đọc đủ thực đơn.”
+Duy gọi nước mía. Cậu móc ví, cô bé lắc đầu.
+“Ở đây tính bằng buổi chiều. Buổi nào anh không dùng đến ấy. Ai cũng có cả đống.”
+Cậu nghĩ một lúc rồi trả bằng chiều thứ ba tuần trước, cái buổi ngồi chờ ở tiệm sửa xe. Cô bé ghi vào sổ, xé cho cậu tờ biên lai. Uống đến nửa ly, Duy không còn nhớ hôm ấy xe mình hỏng cái gì.
+Cậu đặt ly xuống.
+“Chị tôi trả bằng gì?”
+Cô bé đang lau xe đẩy, lau mãi một chỗ. Sau tờ báo, con diệc cũng thôi lật trang.
+“Chị ấy đi có bốn ga,” cô bé nói, “mà gọi nhiều món lắm.”
+Tàu chậm lại. Ngoài cửa sổ hiện ra một sân ga ngắn, chỉ đủ cho một toa. Trên sân có một cái ghế. Trên ghế có một que kem đậu xanh, đang chảy.`].map(t=>t.split('\n'));
+/* màu nền, lượt đọc, người theo dõi */
+const X={ga:['#5a1f33',48200,3910],pho:['#174a3c',61500,5240],cao:['#2a2f5c',35700,2870],ma:['#7a1626',72900,6480],rua:['#15505a',18300,1460],noi:['#432566',26400,2050],sao:['#17325c',22800,1930],hong:['#6e2a10',14900,1220]};
+N.forEach(n=>[n.c1,n.r,n.f]=X[n.id]);
+const nf=v=>v.toLocaleString('vi-VN'), done=n=>n.st.startsWith('Đã');
+
+/* ---------- bìa: mỗi cuốn một kiểu thiết kế ---------- */
+const T=(x,y,z,f,s,fam,a='',ls=0)=>`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" font-family="${fam}" text-anchor="${a||'start'}" letter-spacing="${ls}">${s}</text>`;
+const au=(n,x,y,f,a='middle')=>T(x,y,12.5,f,n.a,"'Hanken Grotesk',sans-serif",a,.3);
+const cir=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`, bg=f=>`<rect width="300" height="450" fill="${f}"/>`;
+const art={
+ga:n=>{const F="'Yeseva One',serif";return bg('url(#g1)')+cir(150,300,74,'#ffe2a6')+`<path d="M0 306h300v144H0z" fill="#3a1330"/><path d="M0 306h300v3H0z" fill="#ffd08a" opacity=".6"/><g stroke="#f3a257" fill="none"><path d="M147 308L62 450M153 308L238 450" stroke-width="3"/>${[314,322,333,348,368,394,428].map((y,i)=>`<path d="M${150-(y-308)*.66-4} ${y}h${(y-308)*1.32+8}" stroke-width="${1+i*.75}" opacity=".75"/>`).join('')}</g><path d="M137 308v-20q0-10 13-10t13 10v20z" fill="#3a1330"/><path d="M141 288h18v7h-18z" fill="#ffe2a6"/>`+cir(143,302,1.8,'#ffe2a6')+cir(157,302,1.8,'#ffe2a6')+T(150,62,33,'#fff',"Chuyến tàu",F,'middle')+T(150,99,33,'#fff',"cuối đến ga",F,'middle')+T(150,152,49,'#ffe2a6',"Mùa Hạ",F,'middle')+au(n,150,184,'#ffe9d6')},
+pho:n=>{const F="'Dela Gothic One',sans-serif";return bg('#0f3a2e')+cir(150,286,138,'#0a2a21')+cir(150,280,136,'#f2ead9')+cir(150,280,126,'#d9ccb2')+cir(150,280,117,'url(#g2)')+Array.from({length:30},(_,i)=>`<path d="M150 280L${(150+112*Math.cos(i*.2094)).toFixed(1)} ${(280+112*Math.sin(i*.2094)).toFixed(1)}" stroke="#ffd27a" stroke-width="1.6" opacity="${i%3?.3:.6}"/>`).join('')+'<path d="M150 178q30 102 0 204-30-102 0-204z" fill="#170a05"/><ellipse cx="112" cy="222" rx="17" ry="8" transform="rotate(-42 112 222)" fill="#ffe9bd" opacity=".75"/>'+[[84,232],[214,222],[222,318],[92,336],[190,362],[112,200]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" transform="rotate(${i*47} ${x} ${y})" fill="none" stroke="#9fd06a" stroke-width="3.4"/>`).join('')+T(24,54,30,'#f2ead9',"Quán phở của",F)+T(24,88,30,'#f2ead9',"tôi mở cửa",F)+T(24,122,30,'#f0a63a',"sang dị giới",F)+au(n,150,437,'#cfe0d6')},
+cao:n=>{const F="'Cormorant Garamond',serif";return bg('url(#g3)')+`<g stroke="#c5cdf2" stroke-width=".9" opacity=".5">${Array.from({length:46},(_,i)=>{const x=(i*71)%300,y=(i*127)%440;return `<path d="M${x} ${y}l-5 ${24+i%4*9}"/>`}).join('')}</g>`+'<path d="M0 392h300v58H0z" fill="#11132b"/>'+`<path d="M206 392q74 2 62-70-6-36-34-48 14 44-30 76z" fill="#f7f4ee"/><path d="M268 322q-6-36-34-48 6 20 1 42 18-8 33 6z" fill="#d9693c"/><path d="M148 290q-32 48-24 102h92q8-54-24-102z" fill="#f7f4ee"/><path d="M170 312q-26 34-20 80h40q6-46-20-80z" fill="#e2deea"/><path d="M137 262l3-54 23 30q7-2 14 0l23-30 3 54q-6 26-33 44-27-18-33-44z" fill="#fff"/><path d="M144 234l1-13 10 13zM196 234l-1-13-10 13z" fill="#d9693c"/><path d="M148 262q7 6 14 1M178 263q7 5 14-1" stroke="#11132b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M164 298h12l-6 8z" fill="#11132b"/>`+T(28,82,58,'#fff',"Cáo trắng",F)+T(30,121,32,'#d3d9f7',"dưới hiên nhà số 7",F)+au(n,30,150,'#c5cdf2','start')},
+ma:n=>{const F="Anton,sans-serif";return bg('#d9293a')+'<path d="M0 450V346l96-40 54 46 54-46 96 40v104z" fill="#1a0d12"/><path d="M96 306l54 46-34 40-38-76zM204 306l-54 46 34 40 38-76z" fill="#f7efe9"/><path d="M134 348l16-12 16 12-7 20h-18z" fill="#ffd0b8"/><path d="M141 368h18l15 82h-48z" fill="#d9293a"/><path d="M134 348q-26-6-22-42 8 20 30 26l8 4 8-4q22-6 30-26 4 36-22 42l-7 20h-18z" fill="#d9293a"/><path d="M134 348q-26-6-22-42 8 20 30 26zM166 348q26-6 22-42-8 20-30 26z" fill="#8f1320"/>'+T(22,60,33,'#ffd9cc',"THƯ KÝ CỦA",F)+T(20,155,82,'#fff',"MA VƯƠNG",F).replace('<text','<text textLength="260" lengthAdjust="spacingAndGlyphs"')+T(22,212,33,'#1a0d12',"XIN NGHỈ PHÉP",F)+au(n,22,240,'#fff','start')},
+rua:n=>{const F="Alegreya,serif",sp=[['#f1e3c4',15,62],['#d9693c',19,74],['#f4b860',12,56],['#8fc3bd',17,80],['#f1e3c4',22,68],['#b5403a',13,84],['#1d2f33',18,70],['#f4b860',20,60],['#8fc3bd',12,76],['#d9693c',16,66],['#f1e3c4',14,72]];let x=62;return bg('url(#g5)')+sp.map(([f,w,h])=>{const r=`<rect x="${x}" y="${270-h}" width="${w-1.5}" height="${h+30}" fill="${f}"/><path d="M${x+2} ${282-h}h${w-5.5}M${x+2} ${287-h}h${w-5.5}" stroke="#0005" stroke-width="1.4"/>`;x+=w;return r}).join('')+'<path d="M14 392a136 130 0 0 1 272 0z" fill="#c98b3d"/><g fill="none" stroke="#7a4a17" stroke-width="3.4" stroke-linejoin="round"><path d="M150 288l34 20v38l-34 20-34-20v-38zM150 288v-26M184 308l32-26M116 308l-32-26M184 346l44 18 26-34M116 346l-44 18-26-34M150 366v26M228 364l6 28M72 364l-6 28"/></g><path d="M14 392h272v12H14z" fill="#8c5a22"/><path d="M0 404h300v46H0z" fill="#0a2d33"/>'+T(150,72,41,'#fff',"Hiệu sách nằm",F,'middle')+T(150,113,41,'#fff',"trên lưng rùa",F,'middle')+au(n,150,143,'#cfe9e6')},
+noi:n=>{const F="Phudu,sans-serif";return bg('#c7b3e6')+'<path d="M26 28h248q14 0 14 14v160q0 14-14 14h-92l-34 40 2-40H26q-14 0-14-14V42q0-14 14-14z" fill="#241038"/>'+T(32,82,35,'#fff',"Phù thủy tập",F)+T(32,122,35,'#fff',"sự và chiếc",F)+T(32,162,35,'#d6f05a',"nồi biết cãi",F)+T(32,195,12.5,'#d9c9f2',n.a,"'Hanken Grotesk',sans-serif")+'<path d="M52 306h196q26 144-60 144h-76q-86 0-60-144z" fill="#241038"/><rect x="38" y="290" width="224" height="22" rx="11" fill="#3d1f5c"/><path d="M118 290q0-16 32-16t32 16z" fill="#3d1f5c"/><path d="M46 340q-26 2-18 36M254 340q26 2 18 36" stroke="#241038" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M96 352l34 10M204 352l-34 10" stroke="#d6f05a" stroke-width="7" stroke-linecap="round"/>'+cir(116,376,7,'#d6f05a')+cir(184,376,7,'#d6f05a')+'<path d="M122 410h56" stroke="#d6f05a" stroke-width="7" stroke-linecap="round"/>'},
+sao:n=>{const F="'Saira Condensed',sans-serif";return bg('url(#g7)')+Array.from({length:88},(_,i)=>{const c=i%11,r=i/11|0;return cir(30+c*24,196+r*23,1.9,'#dbe6ff',`opacity="${.45+(i*7%5)*.12}"`)}).join('')+'<path d="M220 253l3.4 12.6L236 269l-12.6 3.4L220 285l-3.4-12.6L204 269l12.6-3.4z" fill="#ffd45e"/>'+cir(220,269,24,'none','stroke="#ffd45e" stroke-width="1.4"')+'<path d="M0 408q80-20 150-8t150-6v56H0z" fill="#060c1f"/><path d="M66 402l5-46h12l5 46z" fill="#dbe6ff"/><path d="M69 348h16v8H69zM72 342h10v6H72z" fill="#ffd45e"/><path d="M85 350L204 286" stroke="#ffd45e" stroke-width="1.2" opacity=".6"/>'+T(26,78,50,'#fff',"Ngọn hải đăng",F)+T(26,130,50,'#ffd45e',"đếm sao",F)+au(n,28,158,'#b9c8ea','start')},
+hong:n=>{const F="Lora,serif";return bg('#efe4d2')+cir(150,268,114,'#0000001c','transform="translate(5 9)"')+cir(150,262,112,'url(#g8)')+'<g clip-path="url(#cr)"><path d="M150 140h130v240H150z" fill="#efe4d2"/><path d="M150 150v224" stroke="#9c330d" stroke-width="2.5"/>'+[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[0,3],[1,3],[2,3]].map(([a,b])=>`<path transform="translate(${168+a*30} ${200+b*38})" d="M0 5q6-8 11 0 5-8 11 0" stroke="#9c330d" stroke-width="2.2" stroke-linecap="round" fill="none"/>`).join('')+'</g><path d="M150 174q-14-22-46-18 18 10 22 24-16 2-24 14 26 4 48-8z" fill="#3f5a2c"/><path d="M147 178v-34" stroke="#3f5a2c" stroke-width="6"/>'+T(150,58,36,'#3b1d10',"Người máy",F,'middle')+T(150,98,36,'#3b1d10',"gác vườn hồng",F,'middle')+T(150,424,12.5,'#6b3a20',n.a,"'Hanken Grotesk',sans-serif",'middle')}};
+const cover=(n,x='')=>`<svg class="cv" viewBox="0 0 300 450" role="img" aria-label="Bìa truyện ${n.t}" ${x}>${art[n.id](n)}<rect width="300" height="450" filter="url(#gr)" opacity=".2"/><rect width="300" height="450" fill="url(#gs)"/></svg>`;
+const by=id=>N.find(n=>n.id==id), text=(n,i)=>n.id=='ga'?full[i]:i==0?n.op:null;
+const mins=t=>Math.max(1,Math.round(t.join(' ').split(' ').length/220));
+
+/* ---------- trạng thái ---------- */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ht2.'+k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem('ht2.'+k,JSON.stringify(v))}catch{}};
+let tu=load('tu',[]), last=load('last',null), read=load('read',{}), cfg={fs:19,lh:1.8,ff:'co',n:'',...load('cfg',{})}, q='', genre='Tất cả', sta='', sort='moi', pick=last&&by(last.id)?last.id:'ga', desc=false, tt, onS=null;
+const toast=s=>{$('#toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3200)};
+const cnt=()=>$('#cnt').textContent=tu.length||'';
+const keep=id=>{const has=tu.includes(id);tu=has?tu.filter(x=>x!=id):[...tu,id];save('tu',tu);cnt();toast(has?'Đã bỏ khỏi tủ truyện':'Đã thêm vào tủ truyện')};
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const rank=n=>({'21:00 hôm nay':0,'18:30 hôm nay':1,'12:15 hôm nay':2,'09:00 hôm nay':3,'Hôm qua':4,'Hôm kia':5})[n.u];
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- trang chủ ---------- */
+function opener(){
+ const n=by(pick),at=last?.id==n.id&&last.i<n.ch.length&&text(n,last.i)?last.i:0,s=$('.open');
+ s.style.setProperty('--t',n.c1);
+ $('#op').innerHTML=`<a href="#truyen-${n.id}" tabindex="-1" aria-hidden="true">${cover(n)}</a><div class="m"><h1 tabindex="-1">${n.t}</h1><p class="by">${n.a}</p><p class="syn">${n.s}</p><div class="row"><a class="b" href="#doc-${n.id}-${at+1}">${at||last?.id==n.id?'Đọc tiếp chương '+(at+1):'Đọc từ đầu'}</a><a class="b o" href="#truyen-${n.id}">Xem truyện</a></div></div>
+<a class="pg" href="#doc-${n.id}-${at+1}"><h2>${n.ch[at]}</h2>${text(n,at).slice(0,8).map(p=>`<p>${p}</p>`).join('')}<span>Đọc tiếp chương này</span></a>`;
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==pick));
+}
+const list=()=>{const L=N.filter(n=>(genre=='Tất cả'||(genre=='Tủ của tôi'?tu.includes(n.id):n.g.includes(genre)))&&(!sta||(sta=='xong')==done(n))&&plain(n.t+' '+n.a+' '+n.g.join(' ')).includes(plain(q.trim()))).sort((a,b)=>sort=='doc'?b.r-a.r:sort=='chuong'?b.ch.length-a.ch.length:rank(a)-rank(b));
+ $('#list').innerHTML=L.length?`<div class="grid">${L.map(n=>`<a class="card" href="#truyen-${n.id}">${cover(n)}<b>${n.t}</b><span class="s">${n.a}<br>${n.ch.length} chương, ${done(n)?'hoàn thành':'đang ra'}</span></a>`).join('')}</div>`:`<p class="none">${genre=='Tủ của tôi'&&!tu.length?'Tủ truyện đang trống. Mở một truyện rồi bấm “Thêm vào tủ” để lưu ở đây.':'Không có truyện nào khớp. Thử từ khóa khác hoặc bỏ bớt bộ lọc.'}</p>`;
+ document.querySelectorAll('.gs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==genre))};
+function home(){
+ app.innerHTML=`<section class="open"><div class="in"><div class="op" id="op" aria-live="polite"></div><div class="pick" role="group" aria-label="Chọn truyện để đọc thử">${N.map(n=>`<button data-id="${n.id}" aria-label="Đọc thử ${n.t}">${cover(n)}</button>`).join('')}</div></div></section>
+<div class="in two"><section id="s-moi"><div class="hd"><h2>Mới cập nhật</h2></div><ol class="up">${[...N].sort((a,b)=>rank(a)-rank(b)).map(n=>`<li><a href="#truyen-${n.id}">${cover(n)}<b>${n.t}</b><span class="s c">Chương ${n.ch.length}: ${n.ch.at(-1)}</span><time class="s num">${n.u.replace(' hôm nay','')}</time></a></li>`).join('')}</ol></section>
+<section><div class="hd"><h2>Đọc nhiều trong tuần</h2></div><ol class="rk">${[...N].sort((a,b)=>b.r-a.r).slice(0,6).map((n,i)=>`<li><a href="#truyen-${n.id}"><i class="num">${i+1}</i><span><b>${n.t}</b><span class="s num">${nf(n.r)} lượt đọc</span></span></a></li>`).join('')}</ol></section></div>
+<section class="cat" id="s-kho"><div class="in"><h2>Kho truyện</h2><div class="flt"><div class="gs">${['Tất cả','Tủ của tôi',...new Set(N.flatMap(n=>n.g))].map(g=>`<button data-g="${g}">${g}</button>`).join('')}</div><div class="sel"><select id="sta" aria-label="Tình trạng"><option value="">Mọi tình trạng</option><option value="ra">Đang ra</option><option value="xong">Hoàn thành</option></select><select id="sort" aria-label="Sắp xếp"><option value="moi">Mới cập nhật</option><option value="doc">Đọc nhiều nhất</option><option value="chuong">Nhiều chương nhất</option></select></div></div><div id="list"></div></div></section>`;
+ opener();list();$('#sta').value=sta;$('#sort').value=sort;
+ $('.pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.id;opener()}};
+ $('.gs').onclick=e=>{if(e.target.dataset.g){genre=e.target.dataset.g;list()}};
+ $('#sta').onchange=e=>{sta=e.target.value;list()};$('#sort').onchange=e=>{sort=e.target.value;list()};
+}
+
+/* ---------- trang truyện ---------- */
+const rows=(n,cur=-1)=>n.ch.map((c,i)=>{const t=text(n,i),r=read[n.id+i];return `<li>${t?`<a href="#doc-${n.id}-${i+1}" ${r?'class="rd1"':''} ${i==cur?'aria-current="page"':''}>`:'<div>'}<i class="num">${i+1}</i><b>${c}</b><span class="s">${t?(r?'Đã đọc':mins(t)+' phút'):'Chưa mở'}</span>${t?'</a>':'</div>'}</li>`});
+function story(n){
+ const go=last?.id==n.id?last.i+1:0,ls=()=>(desc?rows(n).reverse():rows(n)).join('');
+ app.innerHTML=`<div class="in st">${cover(n)}<div><h1 tabindex="-1">${n.t}</h1><p class="by">${n.a}</p><p class="s" style="margin-top:4px">${n.g.join(', ')}</p><div class="w" id="w"></div></div></div>
+<div class="in two" style="padding-top:0"><section><div class="hd"><h2>Mục lục</h2><button class="b o" id="so" style="min-height:44px"></button></div><ol class="ch" id="cl"></ol></section>
+<section><div class="hd"><h2>Bình luận</h2></div>${n.cm.map(([t,w])=>`<blockquote class="cm"><cite>${w}</cite><p>${t}</p></blockquote>`).join('')}<div class="hd" style="margin-top:26px"><h2>Truyện cùng gu</h2></div><div class="sim">${N.filter(m=>m!=n).sort((a,b)=>b.g.filter(g=>n.g.includes(g)).length-a.g.filter(g=>n.g.includes(g)).length).slice(0,3).map(m=>`<a href="#truyen-${m.id}">${cover(m)}<span><b style="font-weight:600">${m.t}</b><br><span class="s">${m.a}</span></span></a>`).join('')}</div></section></div>`;
+ const w=$('#w');w.innerHTML=`<dl class="fx num"><div><dt>chương</dt><dd>${n.ch.length}</dd></div><div><dt>lượt đọc</dt><dd>${nf(n.r)}</dd></div><div><dt>theo dõi</dt><dd>${nf(n.f)}</dd></div><div><dt>lịch đăng</dt><dd>${done(n)?'Hoàn thành':n.st.replace('Đang ra, ','').replace(/^./,c=>c.toUpperCase())}</dd></div></dl><p class="syn">${n.s}</p><div class="row"><a class="b" href="#doc-${n.id}-${go||1}">${go?'Đọc tiếp chương '+go:'Đọc từ đầu'}</a><button class="b o" id="kp"></button></div>`;
+ if(innerWidth<=600)$('.st').append(w);
+ const k=$('#kp'),lab=()=>k.textContent=tu.includes(n.id)?'Bỏ khỏi tủ':'Thêm vào tủ';lab();k.onclick=()=>{keep(n.id);lab()};
+ const so=$('#so'),dr=()=>{so.textContent=desc?'Cũ nhất trước':'Mới nhất trước';$('#cl').innerHTML=ls()};dr();so.onclick=()=>{desc=!desc;dr()};
+}
+
+/* ---------- trang đọc ---------- */
+function reader(n,i){
+ const X=text(n,i),m=mins(X),nx=i+1<n.ch.length&&text(n,i+1);
+ app.innerHTML=`<div class="rd"><div class="bar"><div class="in"><a href="#truyen-${n.id}"><b>${n.t}</b><span class="num" id="lf"></span></a><button id="bt" aria-expanded="false" aria-controls="toc">Mục lục</button><button id="aa" aria-expanded="false" aria-controls="set" aria-label="Chỉnh chữ và nền">Aa</button></div><div class="pr"></div>
+<div class="pop" id="toc" hidden><h2>Mục lục</h2><ol class="ch">${rows(n,i).join('')}</ol></div>
+<div class="pop" id="set" hidden><fieldset><legend>Cỡ chữ</legend><button data-k="fs" data-d="-1" aria-label="Nhỏ hơn">−</button><output id="ofs"></output><button data-k="fs" data-d="1" aria-label="Lớn hơn">+</button></fieldset><fieldset><legend>Kiểu chữ</legend><button data-k="ff" data-v="co" style="font-family:var(--read)">Có chân</button><button data-k="ff" data-v="khong">Không chân</button></fieldset><fieldset><legend>Giãn dòng</legend><button data-k="lh" data-v="1.6">Sát</button><button data-k="lh" data-v="1.8">Vừa</button><button data-k="lh" data-v="2.05">Thoáng</button></fieldset><fieldset><legend>Nền</legend>${[['trang','Trắng','#fff','#241c20'],['nga','Ngà','#f3e8d3','#33281c'],['xam','Xám','#2b292c','#d9d4d7'],['den','Đen','#0e0c0e','#c4bbbf']].map(([v,l,b,c])=>`<button data-k="n" data-v="${v}" style="background:${b};color:${c};border:1px solid #8885">${l}</button>`).join('')}</fieldset></div></div>
+<article><h1 tabindex="-1">${n.ch[i]}</h1><p class="s">Chương ${i+1}, ${n.a}</p><div class="t">${X.map(p=>`<p>${p}</p>`).join('')}</div>${n.id!='ga'?'<p class="s">Bản thử chỉ có đoạn mở đầu của truyện này.</p>':''}</article>
+<nav class="fin" aria-label="Chuyển chương"><a href="#${i?`doc-${n.id}-${i}`:`truyen-${n.id}`}">${i?'Chương trước':'Về truyện'}</a>${nx?`<a href="#doc-${n.id}-${i+2}"><small>Chương tiếp theo</small>${n.ch[i+1]}</a>`:`<a href="#truyen-${n.id}"><small>Hết phần đọc thử</small>Xem mục lục</a>`}</nav></div>`;
+ const rd=$('.rd'),set=$('#set'),toc=$('#toc'),aa=$('#aa'),bt=$('#bt'),art=$('article');
+ const show=(p,o)=>{for(const [x,b] of [[set,aa],[toc,bt]]){x.hidden=x!=p||!o;b.setAttribute('aria-expanded',!x.hidden)}};
+ aa.onclick=()=>show(set,set.hidden);bt.onclick=()=>show(toc,toc.hidden);
+ rd.onclick=e=>{if(!e.target.closest('.pop,.bar button'))show(null)};
+ const prog=()=>{const e=art.offsetTop+art.offsetHeight-innerHeight,p=e<=0?1:Math.min(1,Math.max(0,scrollY/e));$('.pr').style.transform=`scaleX(${p})`;const l=Math.ceil(m*(1-p));$('#lf').textContent=`Chương ${i+1}, ${p>.97?'đã đọc xong':`còn khoảng ${Math.max(1,l)} phút`}`;if(p>.97&&!read[n.id+i]){read[n.id+i]=1;save('read',read)}};
+ const apply=()=>{rd.style.setProperty('--fs',cfg.fs+'px');rd.style.setProperty('--lh',cfg.lh);rd.style.setProperty('--ff',cfg.ff=='co'?'var(--read)':'var(--ui)');cfg.n?rd.dataset.n=cfg.n:delete rd.dataset.n;$('#ofs').textContent=cfg.fs;set.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(cfg[b.dataset.k])==b.dataset.v));save('cfg',cfg);prog()};
+ set.onclick=e=>{const b=e.target.closest('button');if(!b)return;const {k,d,v}=b.dataset;cfg[k]=d?Math.min(28,Math.max(15,cfg.fs+ +d)):k=='lh'?+v:v;apply()};
+ last={id:n.id,i};pick=n.id;save('last',last);onS=prog;apply();
+}
+
+/* ---------- điều hướng ---------- */
+let first=true;
+function route(){
+ const h=location.hash.slice(1),d=h.match(/^doc-([a-z]+)-(\d+)$/),s=h.match(/^truyen-([a-z]+)$/),n=by((d||s||[])[1]),r=d&&n&&text(n,d[2]-1);
+ onS=null;$('#nav').hidden=$('#foot').hidden=!!r;
+ r?reader(n,d[2]-1):n?story(n):home();
+ document.title=r?`${n.ch[d[2]-1]}, ${n.t}`:n?n.t:'Hiên Truyện bản 2';
+ scrollTo(0,0);if(!first)$('h1',app)?.focus({preventScroll:true});first=false;
+}
+const jump=id=>{if(!$('#s-kho')){history.pushState(null,'','#trang-chu');route()}list();$(id).scrollIntoView({behavior:calm()?'auto':'smooth'})};
+addEventListener('hashchange',route);addEventListener('popstate',()=>{if(!location.hash)route()});
+addEventListener('scroll',()=>onS?.(),{passive:true});addEventListener('resize',()=>onS?.());
+addEventListener('keydown',e=>{if(e.key=='Escape'){const p=$('.pop:not([hidden])');if(p){const b=$(p.id=='set'?'#aa':'#bt');b.click();b.focus()}}
+ const m=location.hash.match(/^#doc-([a-z]+)-(\d+)$/);if(!m||e.altKey||e.ctrlKey||e.metaKey||!/^Arrow(Left|Right)$/.test(e.key))return;const i=+m[2]+(e.key=='ArrowRight'?1:-1),n=by(m[1]);if(n&&i>0&&text(n,i-1))location.hash=`doc-${n.id}-${i}`});
+$('#nav').onclick=e=>{const g=e.target.closest('button')?.dataset.go;if(g=='viet')toast('Bàn viết cho tác giả sẽ có ở bản sau');else if(g=='tu'){genre='Tủ của tôi';q=$('#q').value='';sta='';jump('#s-kho');$('#sta').value=''}else if(g)jump('#s-'+g)};
+$('#q').oninput=e=>{q=e.target.value;if($('#list')){if(q)genre='Tất cả';list();if(q)$('#s-kho').scrollIntoView()}};
+$('#sf').onsubmit=e=>{e.preventDefault();genre='Tất cả';jump('#s-kho')};
+const hot=window.claude?.hot,start=d=>{q=d?.q||'';genre=d?.genre||genre;sta=d?.sta||'';sort=d?.sort||sort;pick=d?.pick||pick;$('#q').value=q;cnt();route()};
+hot?.snapshot?.(()=>({q,genre,sta,sort,pick}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
