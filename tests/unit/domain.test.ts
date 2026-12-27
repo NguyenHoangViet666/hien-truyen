@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { swapTarget, whyNotPublish, whyNotUnpublish, type ChapterSlot } from "@/lib/domain/chapters";
-import { coverTitle, countWords, paragraphs, plain, slugify } from "@/lib/domain/text";
+import { coverTitle, countWords, paragraphs, plain, slugify, excerpt, spoilers } from "@/lib/domain/text";
 import { parsePrefs, resumeAt, DEFAULT_PREFS } from "@/lib/domain/reader";
 import { safeNext } from "@/lib/domain/text";
-import { finishRate, ticks } from "@/lib/domain/chart";
+import { finishRate, ticks, versus } from "@/lib/domain/chart";
 import { lastDays, timeLabel } from "@/lib/domain/time";
 
 describe("chữ", () => {
@@ -64,5 +64,14 @@ describe("biểu đồ", () => {
     for (const m of [1, 7, 19, 101, 999, 12345]) { const t = ticks(m); expect(t.at(-1)).toBeGreaterThanOrEqual(m); expect(t.length).toBeLessThanOrEqual(6); expect(t.every(Number.isInteger)).toBe(true); }
   });
   it("các ngày tính theo Việt Nam", () => expect(lastDays(3, new Date("2026-12-31T18:00:00Z"))).toEqual(["2026-12-30", "2026-12-31", "2027-01-01"]));
+  it("so với kỳ trước", () => expect([[5, 0], [52, 1], [150, 100], [80, 100], [100, 100], [570, 100]].map(([a, b]) => versus(a!, b!, "7 ngày"))).toEqual(["Chưa có số liệu 7 ngày trước đó", "7 ngày trước đó có 1", "Tăng 50% so với 7 ngày trước đó", "Giảm 20% so với 7 ngày trước đó", "Bằng 7 ngày trước đó", "Gấp 5,7 lần 7 ngày trước đó"]));
   it("tỉ lệ đọc hết", () => { expect(finishRate({ views: 0, finishes: 0 })).toBeNull(); expect(finishRate({ views: 3, finishes: 1 })).toBe(33); expect(finishRate({ views: 1, finishes: 4 })).toBe(100); });
+});
+
+describe("chỗ tiết lộ nội dung", () => {
+  it("tách phần cần che", () => {
+    expect(spoilers("Hóa ra ||bác diệc|| lái tàu")).toEqual([{ text: "Hóa ra ", hide: false }, { text: "bác diệc", hide: true }, { text: " lái tàu", hide: false }]);
+    expect(spoilers("a || b")).toEqual([{ text: "a || b", hide: false }]); expect(spoilers("||||")).toEqual([{ text: "||||", hide: false }]);
+  });
+  it("trích ngắn không làm lộ", () => { expect(excerpt("Kết:\n||cả hai chết||", 50)).toBe("Kết: (đã che)"); expect(excerpt("một hai ba bốn", 8)).toBe("một hai…"); });
 });

@@ -1,10 +1,11 @@
 import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { db } from "../db";
-import { chapterDays, chapterReads, chapters, comments, progress, reports, shelf, stories, users } from "../db/schema";
+import { chapterDays, chapterReads, chapters, comments, progress, shelf, stories, users } from "../db/schema";
 import { DONE } from "../domain/reader";
 import { day } from "../domain/time";
 import { UserError } from "../errors";
 import { isPublic } from "./catalog";
+import { mayWrite } from "./forum";
 import { notifyComment } from "./notify";
 
 async function publicChapter(chapterId: number) {
@@ -62,6 +63,7 @@ export async function saveProgress(userId: number, chapterId: number, percent: n
 }
 
 export async function addComment(userId: number, chapterId: number, body: string, replyTo?: number): Promise<number> {
+  await mayWrite(userId);
   const { authorId } = await publicChapter(chapterId);
   const [target] = replyTo === undefined ? [] : await db().select({ id: comments.id, parentId: comments.parentId, userId: comments.userId }).from(comments)
     .where(and(eq(comments.id, replyTo), eq(comments.chapterId, chapterId), eq(comments.hidden, false)));
@@ -75,11 +77,4 @@ export async function addComment(userId: number, chapterId: number, body: string
 
 export async function deleteOwnComment(userId: number, commentId: number) {
   await db().delete(comments).where(and(eq(comments.id, commentId), eq(comments.userId, userId)));
-}
-
-export async function reportComment(userId: number, commentId: number) {
-  const [c] = await db().select({ userId: comments.userId }).from(comments).where(and(eq(comments.id, commentId), eq(comments.hidden, false)));
-  if (!c) throw new UserError("Bình luận này không còn nữa");
-  if (c.userId === userId) throw new UserError("Không báo cáo được bình luận của mình");
-  await db().insert(reports).values({ userId, commentId }).onDuplicateKeyUpdate({ set: { commentId } });
 }

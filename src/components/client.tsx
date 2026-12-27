@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import type { State } from "@/app/actions";
-import { addChapter, commentStep, demoSignIn, sendComment, setShelf, signIn, signUp } from "@/app/actions";
+import { addChapter, deleteComment, demoSignIn, sendComment, setShelf, signIn, signUp } from "@/app/actions";
+import { Report } from "./moderate";
 
 /** Nút gọi một thao tác, hiện lỗi ngay cạnh nút. ask: hỏi lại trước khi làm việc khó hoàn tác. */
 export function Act({ run, children, className = "sb", ask, disabled }: { run: () => Promise<State>; children: React.ReactNode; className?: string; ask?: string; disabled?: boolean }) {
@@ -79,7 +80,7 @@ export function CommentTools({ id, own, replyTo, hasReplies }: { id: number; own
   if (open) return <ReplyForm to={id} prefill={replyTo ?? ""} close={() => setOpen(false)} />;
   return (
     <div className="ct">{replyTo !== undefined && <button type="button" onClick={() => setOpen(true)}>Trả lời</button>}
-      {own ? <Act className="" ask={hasReplies ? "Xóa cả các trả lời" : "Xóa thật"} run={() => commentStep(id, "xoa")}>Xóa</Act> : <Act className="" run={() => commentStep(id, "bao-cao")}>Báo cáo</Act>}</div>
+      {own ? <Act className="" ask={hasReplies ? "Xóa cả các trả lời" : "Xóa thật"} run={() => deleteComment(id)}>Xóa</Act> : <Report kind="comment" id={id} />}</div>
   );
 }
 

@@ -1,0 +1,2 @@
+INSERT INTO `flags` (`userId`, `commentId`, `reason`, `resolved`, `createdAt`) SELECT `userId`, `commentId`, 'khac', `resolved`, `createdAt` FROM `reports`;--> statement-breakpoint
+DROP TABLE `reports`;

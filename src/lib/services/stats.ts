@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { db } from "../db";
 import { chapterDays, chapters, comments, shelf, stories } from "../db/schema";
-import { lastDays } from "../domain/time";
+import { dayStart, lastDays } from "../domain/time";
 
 const total = (c: typeof chapterDays.views | typeof chapterDays.finishes) => sql<number>`coalesce(sum(${c}), 0)`.mapWith(Number);
 export const RANGES = [7, 30, 90] as const;
@@ -13,7 +13,7 @@ export async function authorStats(authorId: number, range: Range, storyId?: numb
   const mine = and(eq(stories.authorId, authorId), storyId ? eq(stories.id, storyId) : undefined) as SQL;
   const inRange = and(eq(chapterDays.chapterId, chapters.id), gte(chapterDays.day, from), lte(chapterDays.day, to));
   // Bình luận lưu giờ UTC, nên mốc đầu là 0 giờ Việt Nam của ngày đầu tiên.
-  const since = new Date(`${from}T00:00:00+07:00`);
+  const since = dayStart(from);
 
   const [daily, rows, [talk], followers] = await Promise.all([
     db().select({ day: chapterDays.day, views: total(chapterDays.views), finishes: total(chapterDays.finishes) }).from(chapterDays)
@@ -30,7 +30,7 @@ export async function authorStats(authorId: number, range: Range, storyId?: numb
   const by = new Map(daily.map((d) => [d.day, d]));
   const sum = (list: string[], k: "views" | "finishes") => list.reduce((n, d) => n + (by.get(d)?.[k] ?? 0), 0);
   return {
-    days: days.map((d) => ({ day: d, views: by.get(d)?.views ?? 0 })),
+    days: days.map((d) => ({ day: d, n: by.get(d)?.views ?? 0 })),
     views: sum(days, "views"), finishes: sum(days, "finishes"), before: sum(both.slice(0, range), "views"),
     comments: talk!.n, followers: followers.reduce((n, f) => n + f.n, 0), chapters: rows,
   };

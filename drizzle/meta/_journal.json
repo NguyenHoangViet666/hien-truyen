@@ -15,6 +15,20 @@
       "when": 1798361899268,
       "tag": "0001_thong_bao_va_thong_ke",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1798363073358,
+      "tag": "0002_dien_dan_va_kiem_duyet",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1798363074139,
+      "tag": "0003_gop_bao_cao",
+      "breakpoints": true
     }
   ]
 }

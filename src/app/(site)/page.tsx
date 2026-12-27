@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Books, Edge } from "@/components/bits";
 import { Cover } from "@/components/cover";
+import { TopicList } from "@/components/topics";
 import { GENRES } from "@/lib/domain/catalog";
 import { resumeAt } from "@/lib/domain/reader";
+import { liveTopics } from "@/lib/services/forum";
 import { timeLabel } from "@/lib/domain/time";
 import { featuredStory, latestChapters, searchStories } from "@/lib/services/catalog";
 import { lastReading } from "@/lib/services/library";
@@ -10,7 +12,7 @@ import { currentUser } from "@/lib/session";
 
 export default async function Home() {
   const u = await currentUser();
-  const [top, shelf, fresh, last] = await Promise.all([featuredStory(), searchStories({}, 8), latestChapters(6), u ? lastReading(u.id) : null]);
+  const [top, shelf, fresh, talk, last] = await Promise.all([featuredStory(), searchStories({}, 8), latestChapters(6), liveTopics(3), u ? lastReading(u.id) : null]);
   const now = new Date();
   return (
     <>
@@ -41,7 +43,9 @@ export default async function Home() {
       {fresh.length > 0 && <section className="new"><div className="in"><h2>Chương mới lên</h2><ol>
         {fresh.map((c) => <li key={c.id}><Link href={`/truyen/${c.slug}/${c.chapterCount}`}><Cover title={c.title} scene={c.scene} /><span><strong>{c.chapterTitle}</strong><small>Chương {c.chapterCount}, {c.title}</small></span><time dateTime={c.publishedAt!.toISOString()}>{timeLabel(c.publishedAt!, now)}</time></Link></li>)}
       </ol></div></section>}
-      <Edge fill="var(--sun)" />
+      <Edge fill="var(--porch)" />
+      <section className="porch"><div className="in"><div className="tx"><h2>Đang bàn dưới hiên</h2><p>Đoán cốt truyện, xin gợi ý, hỏi nghề viết.</p><div className="row"><Link className="b" href="/dien-dan">Vào diễn đàn</Link></div></div><img src="/art/hien.svg" alt="" width="640" height="360" /></div>
+        <div className="in"><TopicList items={talk} now={now} /></div><Edge fill="var(--sun)" /></section>
       <section className="write"><div className="in"><div className="tx"><h2>Có truyện để trong ngăn kéo?</h2><p>Viết nháp ở đây, đăng từng chương một, đổi bìa lúc nào cũng được. Độc giả bình luận ngay dưới chương vừa đọc.</p><Link className="b" href="/viet">Viết truyện</Link></div><img src="/art/ban-viet.svg" alt="" width="560" height="330" /></div></section>
     </>
   );

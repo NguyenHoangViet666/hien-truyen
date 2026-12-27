@@ -3,16 +3,20 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { DEMO, demoOn } from "@/lib/demo";
+import type { Role } from "@/lib/db/schema";
 import { GENRE_KEYS, SCENE_KEYS } from "@/lib/domain/catalog";
+import { BOARD_KEYS, postUrl, REASON_KEYS, topicUrl, type Board, type Reason } from "@/lib/domain/forum";
 import { safeNext } from "@/lib/domain/text";
 import { UserError } from "@/lib/errors";
 import { mustOwn, updateProfile } from "@/lib/services/account";
 import * as admin from "@/lib/services/admin";
 import * as auth from "@/lib/services/auth";
+import * as forum from "@/lib/services/forum";
 import * as library from "@/lib/services/library";
+import * as mod from "@/lib/services/moderation";
 import * as notify from "@/lib/services/notify";
 import * as studio from "@/lib/services/studio";
-import { currentUser, requireAdmin, requireAuthor, requireUser, sessionToken, signInAs, signOutNow } from "@/lib/session";
+import { currentUser, requireAdmin, requireAuthor, requireStaff, requireUser, sessionToken, signInAs, signOutNow } from "@/lib/session";
 
 export type State = { error?: string; ok?: string; values?: Record<string, string> };
 
@@ -56,7 +60,7 @@ export async function demoSignIn(fd: FormData) {
   if (!userId) redirect("/dang-nhap");
   await signInAs(userId);
   const next = safeNext(fd.get("tiep"));
-  redirect(next !== "/" ? next : role === "tac-gia" ? "/viet" : role === "quan-tri" ? "/quan-tri" : "/");
+  redirect(next !== "/" ? next : role === "tac-gia" ? "/viet" : role === "quan-tri" ? "/quan-tri" : role === "kiem-duyet" ? "/kiem-duyet" : "/");
 }
 export async function signOut() { await signOutNow(); redirect("/"); }
 export async function startWriting() {
@@ -109,14 +113,9 @@ export async function sendComment(_: State, fd: FormData): Promise<State> {
   });
   return r.error ? { ...r, values: { body: String(fd.get("body") ?? "") } } : r;
 }
-export async function commentStep(commentId: number, step: "xoa" | "bao-cao"): Promise<State> {
-  const u = await currentUser();
-  if (!u) return { error: "Đăng nhập để báo cáo" };
-  return attempt(async () => {
-    if (step === "xoa") { await library.deleteOwnComment(u.id, id.parse(commentId)); refresh(); return; }
-    await library.reportComment(u.id, id.parse(commentId));
-    return { ok: "Đã báo cáo" };
-  });
+export async function deleteComment(commentId: number): Promise<State> {
+  const u = await requireUser();
+  return attempt(async () => { await library.deleteOwnComment(u.id, id.parse(commentId)); refresh(); });
 }
 
 /* ---------- tác giả ---------- */
@@ -172,24 +171,95 @@ export async function chapterStep(chapterId: number, step: "dang" | "go" | "xoa"
   });
 }
 
+/* ---------- diễn đàn ---------- */
+const board = z.enum(BOARD_KEYS as [Board, ...Board[]], "Chọn một mục");
+const topicTitle = text(120, "Đặt tên cho chủ đề"), topicBody = text(5000, "Viết vài dòng để mọi người biết bạn muốn nói gì"), postBody = text(3000, "Chưa có chữ nào");
+
+export async function openTopic(_: State, fd: FormData): Promise<State> {
+  const u = await requireUser("/dien-dan/moi"), values = { title: String(fd.get("title") ?? ""), body: String(fd.get("body") ?? ""), board: String(fd.get("board") ?? ""), storySlug: String(fd.get("storySlug") ?? "") };
+  let to = "";
+  const r = await attempt(async () => {
+    const v = z.object({ board, title: topicTitle, body: topicBody, storySlug: z.string().max(100) }).parse(values);
+    to = topicUrl({ id: await forum.createTopic(u, v), title: v.title });
+  });
+  if (r.error) return { ...r, values };
+  redirect(to);
+}
+export async function sendReply(topicId: number, body: string, quoteId?: number): Promise<State & { to?: string }> {
+  const u = await currentUser();
+  if (!u) return { error: "Đăng nhập rồi mới trả lời được" };
+  let to = "";
+  const r = await attempt(async () => {
+    const t = id.parse(topicId), made = await forum.reply(u, t, postBody.parse(body), quoteId === undefined ? undefined : id.parse(quoteId));
+    const topic = await forum.topicById(t);
+    if (topic) to = postUrl(topic, { id: made, nth: topic.replyCount });
+    refresh();
+  });
+  return r.error ? r : { ok: "Đã gửi", to };
+}
+export async function saveTopic(topicId: number, v: { title: string; body: string }): Promise<State> {
+  const u = await requireUser("/dien-dan");
+  return attempt(async () => { await forum.editTopic(u, id.parse(topicId), z.object({ title: topicTitle, body: topicBody }).parse(v)); refresh(); });
+}
+export async function savePost(postId: number, body: string): Promise<State> {
+  const u = await requireUser("/dien-dan");
+  return attempt(async () => { await forum.editPost(u, id.parse(postId), postBody.parse(body)); refresh(); });
+}
+export async function removePost(postId: number): Promise<State> {
+  const u = await requireUser("/dien-dan");
+  return attempt(async () => { await forum.deletePost(u, id.parse(postId)); refresh(); });
+}
+export async function removeTopic(topicId: number): Promise<State> {
+  const u = await requireUser("/dien-dan"), r = await attempt(() => forum.deleteTopic(u, id.parse(topicId)));
+  if (r.error) return r;
+  redirect("/dien-dan");
+}
+
+/* ---------- kiểm duyệt ---------- */
+const kind = z.enum(["comment", "topic", "post"]), reason = z.enum(REASON_KEYS as [Reason, ...Reason[]]);
+export async function report(k: mod.Kind, target: number, why: Reason): Promise<State> {
+  const u = await currentUser();
+  if (!u) return { error: "Đăng nhập rồi mới báo cáo được" };
+  return attempt(async () => { await mod.report(u.id, kind.parse(k), id.parse(target), reason.parse(why)); return { ok: "Đã báo cáo" }; });
+}
+export async function hideContent(k: mod.Kind, target: number, why: Reason): Promise<State> {
+  const u = await requireStaff();
+  return attempt(async () => { await mod.setContentHidden(u, kind.parse(k), id.parse(target), true, reason.parse(why)); refresh(); });
+}
+export async function showContent(k: mod.Kind, target: number): Promise<State> {
+  const u = await requireStaff();
+  return attempt(async () => { await mod.setContentHidden(u, kind.parse(k), id.parse(target), false); refresh(); });
+}
+export async function dismissReports(k: mod.Kind, target: number): Promise<State> {
+  const u = await requireStaff();
+  return attempt(async () => { await mod.dismiss(u, kind.parse(k), id.parse(target)); refresh(); });
+}
+export async function muteUser(userId: number, days: number): Promise<State> {
+  const u = await requireStaff();
+  return attempt(async () => { await mod.mute(u, id.parse(userId), z.number().int().min(0).max(30).parse(days)); refresh(); });
+}
+export async function topicStep(topicId: number, step: { pinned: boolean } | { closed: boolean } | { board: Board }): Promise<State> {
+  const u = await requireStaff();
+  return attempt(async () => {
+    const v = z.union([z.strictObject({ pinned: z.boolean() }), z.strictObject({ closed: z.boolean() }), z.strictObject({ board })]).parse(step);
+    await mod.setTopic(u, id.parse(topicId), v); refresh();
+  });
+}
+
 /* ---------- quản trị ---------- */
 export async function adminStory(storyId: number, step: "an" | "hien" | "dau-trang"): Promise<State> {
-  await requireAdmin();
+  const u = await requireAdmin();
   return attempt(async () => {
     const s = id.parse(storyId);
-    await (step === "dau-trang" ? admin.feature(s) : admin.setHidden(s, step === "an"));
+    await (step === "dau-trang" ? admin.feature(u, s) : admin.setHidden(u, s, step === "an"));
     refresh();
   });
 }
-export async function adminReport(commentId: number, hide: boolean): Promise<State> {
-  await requireAdmin();
-  return attempt(async () => { await admin.resolveReports(id.parse(commentId), z.boolean().parse(hide)); refresh(); });
-}
-export async function adminUser(userId: number, change: { role?: "reader" | "author" | "admin"; locked?: boolean }): Promise<State> {
+export async function adminUser(userId: number, change: { role?: Role; locked?: boolean }): Promise<State> {
   const me = await requireAdmin();
   return attempt(async () => {
-    const v = z.object({ role: z.enum(["reader", "author", "admin"]).optional(), locked: z.boolean().optional() }).parse(change);
+    const v = z.object({ role: z.enum(["reader", "author", "mod", "admin"]).optional(), locked: z.boolean().optional() }).parse(change);
     if (v.role === undefined && v.locked === undefined) return;
-    await admin.updateUser(me.id, id.parse(userId), v); refresh();
+    await admin.updateUser(me, id.parse(userId), v); refresh();
   });
 }

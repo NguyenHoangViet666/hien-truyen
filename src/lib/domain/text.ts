@@ -34,3 +34,13 @@ export function coverTitle(title: string): { lines: string[]; size: number } {
 
 /** Chỉ cho quay lại đường dẫn trong web này sau khi đăng nhập. */
 export const safeNext = (v: unknown) => (typeof v === "string" && /^\/(?![/\\])[^\\\s]*$/.test(v) ? v : "/");
+
+/** Đoạn kẹp giữa hai cặp gạch đứng ||như này|| là chỗ tiết lộ nội dung, phải bấm mới thấy. */
+export const spoilers = (line: string): { text: string; hide: boolean }[] =>
+  line.split(/\|\|(.+?)\|\|/).map((text, i) => ({ text, hide: i % 2 === 1 })).filter((p) => p.text);
+
+/** Trích ngắn cho thông báo và danh sách, chỗ tiết lộ nội dung thì che đi. */
+export const excerpt = (body: string, max: number) => {
+  const s = body.replace(/\|\|.+?\|\|/gs, "(đã che)").replace(/\s+/g, " ").trim();
+  return s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`;
+};

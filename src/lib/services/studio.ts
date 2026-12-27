@@ -1,12 +1,14 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, ne, notExists, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/mysql-core";
 import { db, transaction, type Tx } from "../db";
-import { chapters, stories, storyGenres } from "../db/schema";
+import { chapters, comments, stories, storyGenres, users } from "../db/schema";
 import type { Genre, Scene } from "../domain/catalog";
 import { swapTarget, whyNotPublish, whyNotUnpublish } from "../domain/chapters";
 import { countWords, plain, slugify } from "../domain/text";
 import { UserError } from "../errors";
 import type { SessionUser } from "./auth";
+import { isPublic } from "./catalog";
 import { notifyChapter } from "./notify";
 
 export type StoryInput = { title: string; summary: string; schedule: string; scene: Scene; finished: boolean; genres: Genre[] };
@@ -35,8 +37,27 @@ async function recount(tx: Tx, storyId: number) {
 
 export const myStories = (user: Author) =>
   db().select({ id: stories.id, slug: stories.slug, title: stories.title, scene: stories.scene, chapterCount: stories.chapterCount, views: stories.views, hidden: stories.hidden,
-    drafts: sql<number>`(select count(*) from ${chapters} where ${chapters.storyId} = ${stories.id} and ${chapters.status} = 'draft')`.mapWith(Number) })
-    .from(stories).where(eq(stories.authorId, user.id)).orderBy(desc(stories.id));
+    drafts: sql<number>`count(${chapters.id})`.mapWith(Number) })
+    .from(stories).leftJoin(chapters, and(eq(chapters.storyId, stories.id), eq(chapters.status, "draft"))).where(eq(stories.authorId, user.id)).groupBy(stories.id).orderBy(desc(stories.id));
+
+/** Bản nháp vừa sửa gần đây, để vào là viết tiếp được ngay. */
+export const recentDrafts = (user: Author, limit: number) =>
+  db().select({ id: chapters.id, storyId: stories.id, story: stories.title, scene: stories.scene, position: chapters.position, title: chapters.title, words: chapters.words, updatedAt: chapters.updatedAt })
+    .from(chapters).innerJoin(stories, eq(stories.id, chapters.storyId)).where(and(eq(stories.authorId, user.id), eq(chapters.status, "draft"))).orderBy(desc(chapters.updatedAt), desc(chapters.id)).limit(limit);
+
+/** Bình luận của độc giả ở mọi truyện của tác giả. waiting: chỉ lấy câu tác giả chưa trả lời. */
+export async function inbox(user: Author, waiting: boolean, page = 1, size = 20) {
+  const mine = alias(comments, "tac_gia_dap");
+  const where = and(eq(stories.authorId, user.id), isNull(comments.parentId), eq(comments.hidden, false), ne(comments.userId, user.id), isPublic, eq(chapters.status, "published"),
+    waiting ? notExists(db().select({ x: sql`1` }).from(mine).where(and(eq(mine.parentId, comments.id), eq(mine.userId, user.id)))) : undefined);
+  const all = () => db().select({ id: comments.id, body: comments.body, createdAt: comments.createdAt, userId: comments.userId, name: users.name, chapterId: chapters.id, position: chapters.position, chapter: chapters.title, slug: stories.slug, story: stories.title, scene: stories.scene })
+    .from(comments).innerJoin(users, eq(users.id, comments.userId)).innerJoin(chapters, eq(chapters.id, comments.chapterId)).innerJoin(stories, eq(stories.id, chapters.storyId)).where(where).$dynamic();
+  const [items, [r]] = await Promise.all([
+    all().orderBy(desc(comments.createdAt), desc(comments.id)).limit(size).offset((Math.max(1, page) - 1) * size),
+    db().select({ n: sql<number>`count(*)`.mapWith(Number) }).from(comments).innerJoin(chapters, eq(chapters.id, comments.chapterId)).innerJoin(stories, eq(stories.id, chapters.storyId)).where(where),
+  ]);
+  return { items, total: r!.n, pages: Math.max(1, Math.ceil(r!.n / size)) };
+}
 
 export async function myStory(user: Author, storyId: number) {
   const [s] = await db().select().from(stories).where(and(eq(stories.id, storyId), eq(stories.authorId, user.id)));
@@ -90,7 +111,7 @@ export async function createChapter(user: Author, storyId: number, title: string
   return transaction(async (tx) => {
     await ownStory(tx, user, storyId);
     const position = (await slots(tx, storyId)).length + 1;
-    const [r] = await tx.insert(chapters).values({ storyId, position, title, body: "" });
+    const [r] = await tx.insert(chapters).values({ storyId, position, title, body: "", updatedAt: new Date() });
     return r.insertId;
   });
 }
@@ -100,7 +121,7 @@ export async function saveChapter(user: Author, chapterId: number, input: { titl
   const c = await myChapter(user, chapterId);
   if (!c) throw new UserError("Không tìm thấy chương này trong bàn viết của bạn");
   if (c.status === "published" && !input.body.trim()) throw new UserError("Chương đã đăng không được để trống");
-  const [r] = await db().update(chapters).set({ title: input.title, body: input.body, words: countWords(input.body), rev: input.rev + 1 })
+  const [r] = await db().update(chapters).set({ title: input.title, body: input.body, words: countWords(input.body), rev: input.rev + 1, updatedAt: new Date() })
     .where(and(eq(chapters.id, chapterId), eq(chapters.rev, input.rev)));
   if (!r.affectedRows) throw new UserError("Chương này vừa được sửa ở tab khác. Chép phần đang viết ra rồi tải lại trang");
   return input.rev + 1;

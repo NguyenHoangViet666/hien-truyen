@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { isStaff } from "./domain/roles";
 import { closeSession, openSession, userOfSession, type SessionUser } from "./services/auth";
 
 const NAME = "hien_phien";
@@ -19,6 +20,11 @@ export async function requireUser(back = "/"): Promise<SessionUser> {
 export async function requireAdmin(): Promise<SessionUser> {
   const u = await requireUser("/quan-tri");
   return u.role === "admin" ? u : redirect("/");
+}
+/** Kiểm duyệt và quản trị. */
+export async function requireStaff(): Promise<SessionUser> {
+  const u = await requireUser("/kiem-duyet");
+  return isStaff(u.role) ? u : redirect("/");
 }
 export async function requireAuthor(back = "/viet"): Promise<SessionUser> {
   const u = await requireUser(back);
