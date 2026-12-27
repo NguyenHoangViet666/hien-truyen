@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hiên Truyện bản 2</title>
-<meta name="claude:search" content="Bản thử thứ hai của Hiên Truyện, web đọc light novel và web novel tiếng Việt, theo hướng gọn và chuyên nghiệp. Chọn một bìa là đọc được ngay đoạn mở đầu trên trang chủ. Có bảng đọc nhiều, kho truyện lọc và sắp xếp được, trang truyện, trang đọc có mục lục và chỉnh chữ. Dữ liệu là mẫu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Anton&family=Cormorant+Garamond:wght@600&family=Dela+Gothic+One&family=Lora:wght@600&family=Phudu:wght@700&family=Saira+Condensed:wght@500&family=Yeseva+One&display=swap" rel="stylesheet">
@@ -310,8 +309,8 @@ addEventListener('keydown',e=>{if(e.key=='Escape'){const p=$('.pop:not([hidden])
 $('#nav').onclick=e=>{const g=e.target.closest('button')?.dataset.go;if(g=='viet')toast('Bàn viết cho tác giả sẽ có ở bản sau');else if(g=='tu'){genre='Tủ của tôi';q=$('#q').value='';sta='';jump('#s-kho');$('#sta').value=''}else if(g)jump('#s-'+g)};
 $('#q').oninput=e=>{q=e.target.value;if($('#list')){if(q)genre='Tất cả';list();if(q)$('#s-kho').scrollIntoView()}};
 $('#sf').onsubmit=e=>{e.preventDefault();genre='Tất cả';jump('#s-kho')};
-const hot=window.claude?.hot,start=d=>{q=d?.q||'';genre=d?.genre||genre;sta=d?.sta||'';sort=d?.sort||sort;pick=d?.pick||pick;$('#q').value=q;cnt();route()};
-hot?.snapshot?.(()=>({q,genre,sta,sort,pick}));hot?.ready?hot.ready(start):start(hot?.data??{});
+const start=d=>{q=d?.q||'';genre=d?.genre||genre;sta=d?.sta||'';sort=d?.sort||sort;pick=d?.pick||pick;$('#q').value=q;cnt();route()};
+start({});
 }
 </script>
 </body>

@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hiên Truyện</title>
-<meta name="claude:search" content="Bản thử bấm được của Hiên Truyện, một web đọc light novel và web novel tiếng Việt. Có trang chủ, trang truyện và trang đọc chỉnh được chữ, nền, giãn dòng. Hình minh họa kiểu giấy cắt nhiều lớp, màu vàng nghệ, đỏ và xanh biển. Truyện và số liệu là dữ liệu mẫu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Literata:opsz,wght@7..72,400;7..72,600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -347,8 +346,8 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#set')&&!$('#set').hidden)
 $('#nav').onclick=e=>{const g=e.target.closest('button')?.dataset.go;if(!g)return;if(g=='tu')genre='Tủ của tôi';
  if(!$('#s-ke')){history.pushState(null,'','#trang-chu');route()}else draw();
  $(g=='moi'?'#s-moi':'#s-ke').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-const hot=window.claude?.hot, start=d=>{if(d?.q)q=d.q;if(d?.genre)genre=d.genre;cnt();route()};
-hot?.snapshot?.(()=>({q,genre}));hot?.ready?hot.ready(start):start(hot?.data??{});
+const start=d=>{if(d?.q)q=d.q;if(d?.genre)genre=d.genre;cnt();route()};
+start({});
 }
 </script>
 </body>
